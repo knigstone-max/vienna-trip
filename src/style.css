@@ -93,7 +93,7 @@ a { color: var(--gold); }
   max-width: 100%;
 }
 
-.actions button, .chip, .text-btn, .row-actions button, .dossier-bar button, .embed-toggle, #overlay-close, #route-clear, .day-list button {
+.actions button, .chip, .text-btn, .row-actions button, .embed-toggle, #overlay-close, #route-clear, .day-list button {
   background: #171b22;
   color: var(--ink);
   border: 1px solid var(--line);
@@ -121,8 +121,9 @@ a { color: var(--gold); }
 #chips {
   display: flex;
   gap: 6px;
-  overflow-x: auto;
+  width: 100%;
   max-width: 100%;
+  overflow-x: auto;
   padding: 8px 0 2px;
   scrollbar-width: none;
 }
@@ -135,7 +136,18 @@ a { color: var(--gold); }
   padding: 6px 10px;
 }
 
-.chip svg, .poi-row svg, .gta-pin svg {
+.chip[data-cat] {
+  border-color: color-mix(in srgb, var(--c) 70%, transparent);
+  color: var(--c);
+}
+
+.chip[data-cat][aria-pressed="true"] {
+  background: var(--c);
+  color: #16130c;
+  border-color: transparent;
+}
+
+.chip svg, .poi-row svg, .gta-pin svg, .hotel-pill svg {
   width: 16px;
   height: 16px;
   fill: none;
@@ -167,9 +179,10 @@ a { color: var(--gold); }
 #dock-handle {
   display: none;
   width: 100%;
+  min-height: 44px;
   border: 0;
   border-bottom: 1px solid var(--line);
-  background: transparent;
+  background: #17140e;
   color: var(--gold);
   padding: 12px;
   font-weight: 700;
@@ -248,9 +261,52 @@ a { color: var(--gold); }
 
 .shots figcaption { padding-top: 4px; padding-bottom: 8px; font-size: 0.8rem; }
 
-.dossier-bar, .dossier-body, .row-actions, .near { padding-left: 14px; padding-right: 14px; }
+.dossier-body, .row-actions, .near { padding-left: 14px; padding-right: 14px; }
 
-.dossier-bar { display: flex; gap: 6px; padding-top: 10px; }
+.dossier-back {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: #e8c45c;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+}
+
+button.back-map {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  background: #14120c;
+  color: #ffe9a8;
+  border: 2px solid #14120c;
+  border-radius: 12px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+button.back-map:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.dossier-nav { display: flex; gap: 6px; }
+
+.dossier-nav button {
+  flex: 1;
+  min-height: 40px;
+  background: #14120c;
+  color: #ffe9a8;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 700;
+}
 
 .badge {
   display: inline-block;
@@ -365,6 +421,15 @@ a { color: var(--gold); }
   vertical-align: top;
   text-align: right;
 }
+
+.grid .sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.grid.hotels { min-width: 560px; }
 
 .grid button { background: transparent; border: 0; color: var(--gold); padding: 0; font-weight: 700; }
 
@@ -512,6 +577,80 @@ a { color: var(--gold); }
   pointer-events: none;
 }
 
+.pin-wrap, .leaflet-tooltip {
+  font-family: Heebo, Arial, sans-serif;
+}
+
+.hotel-pill {
+  position: relative;
+  direction: ltr;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 10px 0 8px;
+  border-radius: 999px;
+  background: #1a1408;
+  color: #f6e7b2;
+  border: 2px solid #e8c45c;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.75), 0 0 14px rgba(232, 196, 92, 0.9), 0 0 26px rgba(232, 196, 92, 0.35);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hotel-pill.is-pick {
+  background: #e8c45c;
+  color: #1a1408;
+  animation: hotel-glow 2.4s ease-in-out infinite;
+}
+
+.hotel-pill.is-dim { opacity: 0.45; }
+
+.hotel-pill.is-on { box-shadow: 0 0 0 2px #fff, 0 0 18px #e8c45c; }
+
+.hotel-pill.is-saved::after {
+  content: "★";
+  position: absolute;
+  top: -8px;
+  right: -4px;
+  color: var(--gold);
+  font-size: 12px;
+  text-shadow: 0 0 4px #000;
+}
+
+.pill-price { font-size: 13px; letter-spacing: 0.01em; }
+
+.leaflet-tooltip.hotel-tip {
+  direction: rtl;
+  text-align: right;
+  background: #1c160c;
+  color: #f6edd4;
+  border: 1px solid #e8c45c;
+  border-radius: 10px;
+  box-shadow: 0 0 16px rgba(232, 196, 92, 0.45);
+  padding: 6px 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.leaflet-tooltip.hotel-tip .ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.leaflet-tooltip-top.hotel-tip::before {
+  border-top-color: #e8c45c;
+}
+
+@keyframes hotel-glow {
+  50% { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.75), 0 0 18px #e8c45c, 0 0 34px rgba(232, 196, 92, 0.7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotel-pill.is-pick { animation: none; }
+}
+
 .leaflet-top.leaflet-left { top: calc(var(--hud) + 8px); left: 8px; }
 
 .leaflet-bar a { background: #171b22; color: var(--gold); border-color: rgba(232, 196, 92, 0.4); }
@@ -523,6 +662,7 @@ a { color: var(--gold); }
 }
 
 @media (min-width: 900px) {
+  #chips { flex-wrap: wrap; overflow: visible; }
   .dock {
     top: calc(var(--hud) + 8px);
     right: 12px;
@@ -534,6 +674,7 @@ a { color: var(--gold); }
 }
 
 @media (max-width: 899px) {
+  #chips { flex-wrap: nowrap; }
   .top-row { flex-wrap: wrap; }
   .actions { width: 100%; }
   .dock {
@@ -542,9 +683,12 @@ a { color: var(--gold); }
     right: 0;
     bottom: 0;
     width: 100%;
-    max-height: 78vh;
+    height: auto;
     border-radius: 16px 16px 0 0;
     border-bottom: 0;
+  }
+  .dock.is-open {
+    top: calc(var(--hud) + 56px);
   }
   #dock-handle { display: block; }
   .dock:not(.is-open) #list-view,

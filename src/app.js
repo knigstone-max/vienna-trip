@@ -1,5 +1,5 @@
 import L from "leaflet";
-import { RATE, cats, credits, days, lines, pois, shekels } from "./data.js";
+import { RATE, cats, credits, days, lines, pois, presets, shekels } from "./data.js";
 
 const base = import.meta.env.BASE_URL;
 const byId = new Map(pois.map((poi) => [poi.id, poi]));
@@ -10,7 +10,12 @@ const ICONS = {
   hotel: `<path d="M3 18V9h5V5h8v4h5v9"/><path d="M3 14h18"/>`,
   mall: `<path d="M4 20V9l8-5 8 5v11"/><path d="M10 20v-6h4v6"/>`,
   shop: `<path d="M6 8h12l-1.2 11H7.2L6 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>`,
-  food: `<path d="M8 3v18"/><path d="M8 7c1.6 0 2.6-1.3 2.6-3.4"/><path d="M15 3v6c0 1.7 2.2 1.7 2.2 0V3"/><path d="M17.2 9V21"/>`,
+  austrian: `<path d="M8 13c.2-3 2-5 4-5s3.8 2 4 5c.2 2.4-1.4 4-4 4s-4.2-1.6-4-4z"/><path d="M9.2 11.2c1.6-2.4 4-2.4 5.6 0"/><path d="M12 8.2v7.2"/>`,
+  meat: `<path d="M8 13c.2-3.4 2.4-6 5.2-5.6 2.6.4 4.2 2.6 4.2 5.2 0 3.2-2.4 5.4-5.2 5.4-3.2 0-4.6-2-4.2-5z"/><path d="M10.2 12.6c1.2.6 2.6.6 3.8 0"/>`,
+  italian: `<path d="M12 4.5 19 18H5z"/><path d="M12 9.2v.2M10.2 12.2h.2M13.2 13.4h.2M11.4 15.2h.2"/>`,
+  dairy: `<path d="M8 8h7v5.2a3.5 3.5 0 0 1-7 0V8z"/><path d="M15 9.2h2a1.8 1.8 0 0 1 0 3.6h-2"/><path d="M10 5.2c.3 1 .3 1.5 0 2.4M12.4 5.2c.3 1 .3 1.5 0 2.4"/>`,
+  bar: `<path d="M8 8h7v7.2a2.8 2.8 0 0 1-2.8 2.8h-1.4A2.8 2.8 0 0 1 8 15.2V8z"/><path d="M15 9.4h2.2a1.7 1.7 0 0 1 0 3.4H15"/><path d="M9.4 8c.4-1.6 1-1.6 1.3 0M12 8c.4-1.6 1-1.6 1.3 0"/>`,
+  street: `<path d="M4 10h16"/><path d="M6 10v8h12v-8"/><path d="M6 10c1-2.4 2-2.4 3 0s2-2.4 3 0 2-2.4 3 0 2-2.4 3 0"/>`,
   metro: `<rect x="4" y="6" width="16" height="12" rx="2.5"/><path d="M8 18l-2 3M16 18l2 3M8 6V4M16 6V4M4 12h16"/>`,
   landmark: `<path d="M12 3l2.2 5.5H20l-4.6 3.6L18 18l-6-3.8L6 18l2.6-5.9L4 8.5h5.8z"/>`,
 };
@@ -47,7 +52,7 @@ export function init() {
   renderChips();
   bindShell();
   sync();
-  map.fitBounds(L.latLngBounds(pois.map((poi) => [poi.lat, poi.lng])), pads());
+  map.fitBounds(L.latLngBounds(frameList(pois).map((poi) => [poi.lat, poi.lng])), pads());
   syncHud();
   window.addEventListener("resize", syncHud);
 }
@@ -71,7 +76,16 @@ function buildMap() {
     maxZoom: 19,
   }).addTo(map);
   markers = new Map(pois.map((poi) => {
-    const marker = L.marker([poi.lat, poi.lng], { icon: iconFor(poi), keyboard: true, title: poi.heb });
+    const marker = L.marker([poi.lat, poi.lng], {
+      icon: iconFor(poi),
+      keyboard: true,
+      title: poi.cat === "hotel" ? `${poi.heb} $${poi.priceBadge}` : poi.heb,
+      zIndexOffset: poi.cat === "hotel" ? 900 : 220,
+      riseOnHover: true,
+    });
+    if (poi.cat === "hotel") {
+      marker.bindTooltip(hotelTip(poi), { className: "hotel-tip", direction: "top", offset: [0, -20], opacity: 1 });
+    }
     marker.on("click", () => select(poi.id));
     return [poi.id, marker];
   }));
@@ -83,7 +97,7 @@ function buildMap() {
     }
   });
   map.on("click", () => {
-    if (window.innerWidth < 900) ui.dock.classList.remove("is-open");
+    if (state.selected || window.innerWidth < 900) backToMap();
   });
 }
 
@@ -92,7 +106,14 @@ function bindShell() {
     state.q = ui.q.value;
     sync({ refit: true });
   });
-  ui["dock-handle"].addEventListener("click", () => ui.dock.classList.toggle("is-open"));
+  ui["dock-handle"].addEventListener("click", () => {
+    const open = ui.dock.classList.contains("is-open");
+    if (!open) {
+      ui.dock.classList.add("is-open");
+      return;
+    }
+    backToMap();
+  });
   ui["saved-toggle"].addEventListener("click", () => {
     state.savedOnly = !state.savedOnly;
     ui["saved-toggle"].setAttribute("aria-pressed", state.savedOnly ? "true" : "false");
@@ -116,8 +137,7 @@ function bindShell() {
       closeOverlay();
       return;
     }
-    if (state.selected) clearSelection();
-    else ui.dock.classList.remove("is-open");
+    if (state.selected || ui.dock.classList.contains("is-open")) backToMap();
   });
   paintTileButton();
 }
@@ -126,14 +146,17 @@ function renderChips() {
   const buttons = Object.entries(cats).map(([id, cat]) => (
     `<button type="button" class="chip" data-cat="${id}" aria-pressed="true" style="--c:${cat.color}">
       <svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>
-      <span>${cat.heb}</span>
+      <span>${cat.chip || cat.heb}</span>
       <b class="count">0</b>
     </button>`
   )).join("");
-  ui.chips.innerHTML = `${buttons}
-    <button type="button" class="chip sun" data-act="sunday" aria-pressed="false">ראשון</button>
-    <button type="button" class="chip ghost" data-act="all">הכל</button>
+  ui.chips.innerHTML = `
+    <button type="button" class="chip ghost" data-act="all" aria-pressed="true">הכל</button>
     <button type="button" class="chip ghost" data-act="clear">נקה</button>
+    <button type="button" class="chip ghost" data-act="food">אוכל</button>
+    <button type="button" class="chip ghost" data-act="shopping">שופינג</button>
+    ${buttons}
+    <button type="button" class="chip sun" data-act="sunday" aria-pressed="false">ראשון</button>
     <button type="button" class="chip ghost" data-act="fit">התאם מפה</button>`;
   ui.chips.addEventListener("click", (event) => {
     const button = event.target.closest("button");
@@ -150,6 +173,12 @@ function renderChips() {
       for (const id of Object.keys(state.cats)) state.cats[id] = true;
       state.sunday = false;
       sync({ refit: true });
+    } else if (button.dataset.act === "food") {
+      setOnly(presets.food);
+      sync({ refit: true });
+    } else if (button.dataset.act === "shopping") {
+      setOnly(presets.shop);
+      sync({ refit: true });
     } else if (button.dataset.act === "clear") {
       state.q = "";
       ui.q.value = "";
@@ -161,10 +190,14 @@ function renderChips() {
       sync({ refit: true });
     } else if (button.dataset.act === "fit") {
       const visible = pois.filter((poi) => matches(poi));
-      const target = visible.length ? visible : pois;
+      const target = visible.length ? frameList(visible) : frameList(pois);
       map.fitBounds(L.latLngBounds(target.map((poi) => [poi.lat, poi.lng])), pads());
     }
   });
+}
+
+function setOnly(ids) {
+  for (const id of Object.keys(state.cats)) state.cats[id] = ids.includes(id);
 }
 
 function sync(options = {}) {
@@ -196,15 +229,24 @@ function matches(poi, options = {}) {
   if (!query) return true;
   const hay = [
     poi.name, poi.heb, poi.address, poi.district, poi.why, poi.do, poi.tip, poi.vibe, poi.hours,
+    poi.toMariahilfer, poi.metroNote, cats[poi.cat].heb, cats[poi.cat].chip, cats[poi.cat].short,
     ...(poi.tags || []), ...(poi.lines || []), ...(poi.pros || []), ...(poi.cons || []),
   ].join("\n").toLowerCase();
   return hay.includes(query);
 }
 
 function listed() {
-  if (!state.day) return pois.filter((poi) => matches(poi));
-  const day = days.find((item) => item.id === state.day);
-  return day.ids.map((id) => byId.get(id)).filter((poi) => poi && matches(poi));
+  if (state.day) {
+    const day = days.find((item) => item.id === state.day);
+    return day.ids.map((id) => byId.get(id)).filter((poi) => poi && matches(poi));
+  }
+  const order = Object.keys(cats);
+  return pois.filter((poi) => matches(poi)).slice().sort((a, b) => {
+    const byCat = order.indexOf(a.cat) - order.indexOf(b.cat);
+    if (byCat) return byCat;
+    if (a.cat === "hotel") return a.priceBadge - b.priceBadge;
+    return a.heb.localeCompare(b.heb, "he");
+  });
 }
 
 function updateChips() {
@@ -214,6 +256,14 @@ function updateChips() {
     button.querySelector(".count").textContent = String(pois.filter((poi) => poi.cat === id && matches(poi, { cat: false })).length);
   }
   ui.chips.querySelector('[data-act="sunday"]').setAttribute("aria-pressed", state.sunday ? "true" : "false");
+  const allOn = Object.values(state.cats).every(Boolean);
+  ui.chips.querySelector('[data-act="all"]').setAttribute("aria-pressed", allOn ? "true" : "false");
+  ui.chips.querySelector('[data-act="food"]').setAttribute("aria-pressed", exactCats(presets.food) ? "true" : "false");
+  ui.chips.querySelector('[data-act="shopping"]').setAttribute("aria-pressed", exactCats(presets.shop) ? "true" : "false");
+}
+
+function exactCats(ids) {
+  return Object.keys(state.cats).every((id) => state.cats[id] === ids.includes(id));
 }
 
 function updateList() {
@@ -229,11 +279,13 @@ function updateList() {
   ui.list.innerHTML = items.map((poi, index) => {
     const cat = cats[poi.cat];
     const order = day ? `${index + 1}. ` : "";
+    const price = poi.priceBadge ? ` · <bdi class="ltr">$${poi.priceBadge}</bdi>` : "";
+    const star = poi.pick ? "★ " : "";
     return `<button type="button" class="poi-row ${state.selected === poi.id ? "is-on" : ""}" data-id="${poi.id}">
       <i style="--c:${cat.color}"><svg viewBox="0 0 24 24">${ICONS[poi.cat]}</svg></i>
       <span>
-        <strong>${order}${esc(poi.heb)}</strong>
-        <em>${esc(cat.short)} · ${esc(poi.district)}</em>
+        <strong>${star}${order}${esc(poi.heb)}${price}</strong>
+        <em>${esc(cat.short)}${poi.far ? " · מחוץ לעיר" : ""} · ${esc(poi.district)}</em>
       </span>
       ${state.saved.has(poi.id) ? `<b class="star">★</b>` : ""}
     </button>`;
@@ -256,6 +308,7 @@ function updateMarkers() {
     if (visible && !onMap) marker.addTo(map);
     if (!visible && onMap) map.removeLayer(marker);
     marker.setIcon(iconFor(poi, routeIds));
+    marker.setZIndexOffset(state.selected === poi.id ? 1400 : poi.cat === "hotel" ? 900 : 220);
   }
 }
 
@@ -264,11 +317,25 @@ function iconFor(poi, routeIds = state.day ? days.find((item) => item.id === sta
   const onRoute = routeIds.includes(poi.id);
   const dim = Boolean(state.day) && !onRoute;
   const order = onRoute ? routeIds.indexOf(poi.id) + 1 : 0;
+  const flags = `${dim ? " is-dim" : ""}${onRoute ? " is-route" : ""}${state.saved.has(poi.id) ? " is-saved" : ""}${state.selected === poi.id ? " is-on" : ""}`;
+  if (poi.cat === "hotel") {
+    const width = poi.pick ? 102 : 86;
+    return L.divIcon({
+      className: "pin-wrap",
+      html: `<div class="hotel-pill${poi.pick ? " is-pick" : ""}${flags}" style="--c:${cat.color}">
+        ${order ? `<b class="pin-no">${order}</b>` : ""}
+        <svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.hotel}</svg>
+        <b class="pill-price">${poi.pick ? "★ " : ""}$${poi.priceBadge}</b>
+      </div>`,
+      iconSize: [width, 34],
+      iconAnchor: [Math.round(width / 2), 17],
+    });
+  }
   const showLabel = labelsOn || onRoute || state.selected === poi.id;
   const dots = (poi.lines || []).map((id) => `<i style="background:${lines[id].color}"></i>`).join("");
   return L.divIcon({
     className: "pin-wrap",
-    html: `<div class="gta-pin${dim ? " is-dim" : ""}${onRoute ? " is-route" : ""}${state.saved.has(poi.id) ? " is-saved" : ""}${state.selected === poi.id ? " is-on" : ""}" style="--c:${cat.color}">
+    html: `<div class="gta-pin${flags}" style="--c:${cat.color}">
       ${order ? `<b class="pin-no">${order}</b>` : ""}
       <svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[poi.cat]}</svg>
       ${dots ? `<span class="pin-lines">${dots}</span>` : ""}
@@ -276,6 +343,12 @@ function iconFor(poi, routeIds = state.day ? days.find((item) => item.id === sta
     iconSize: [36, 36],
     iconAnchor: [18, 18],
   });
+}
+
+function hotelTip(poi) {
+  const usd = `$${poi.priceMin}–${poi.priceMax}`;
+  const ils = `₪${shekels(poi.priceMin)}–${shekels(poi.priceMax)}`;
+  return `<strong>${esc(poi.heb)}</strong><br><span class="ltr">${esc(poi.name)}</span><br><span class="ltr">${esc(usd)}</span> · <span class="ltr">${esc(ils)}</span>`;
 }
 
 function drawRoute(fit) {
@@ -303,10 +376,15 @@ function drawRoute(fit) {
   if (fit) map.fitBounds(routeLine.getBounds(), pads());
 }
 
+function frameList(list) {
+  const near = list.filter((poi) => !poi.far);
+  return near.length ? near : list;
+}
+
 function maybeFit() {
   const visible = pois.filter((poi) => matches(poi));
   if (!visible.length || visible.length > 16) return;
-  map.fitBounds(L.latLngBounds(visible.map((poi) => [poi.lat, poi.lng])), { ...pads(), maxZoom: 15 });
+  map.fitBounds(L.latLngBounds(frameList(visible).map((poi) => [poi.lat, poi.lng])), { ...pads(), maxZoom: 15 });
 }
 
 function select(id) {
@@ -324,6 +402,11 @@ function clearSelection() {
   sync();
 }
 
+function backToMap() {
+  if (state.selected) clearSelection();
+  if (window.innerWidth < 900) ui.dock.classList.remove("is-open");
+}
+
 function renderDossier(poi) {
   dossierFor = poi.id;
   ui["list-view"].hidden = true;
@@ -333,15 +416,18 @@ function renderDossier(poi) {
   const routeIndex = day ? day.ids.indexOf(poi.id) : -1;
   const station = poi.metro ? byId.get(poi.metro) : null;
   const near = poi.cat === "metro" ? nearby(poi) : [];
+  const steps = [
+    routeIndex > 0 ? `<button type="button" data-step="-1">הקודם</button>` : "",
+    day && routeIndex >= 0 && routeIndex < day.ids.length - 1 ? `<button type="button" data-step="1">הבא</button>` : "",
+  ].filter(Boolean).join("");
   ui.dossier.innerHTML = `
-    <div class="dossier-bar">
-      <button type="button" data-back>לרשימה</button>
-      ${routeIndex > 0 ? `<button type="button" data-step="-1">הקודם</button>` : ""}
-      ${day && routeIndex >= 0 && routeIndex < day.ids.length - 1 ? `<button type="button" data-step="1">הבא</button>` : ""}
+    <div class="dossier-back">
+      <button type="button" class="back-map" data-back>→ חזרה למפה</button>
+      ${steps ? `<div class="dossier-nav">${steps}</div>` : ""}
     </div>
     ${photosHtml(poi)}
     <div class="dossier-body">
-      <p class="badge" style="--c:${cat.color}">${esc(cat.heb)}${poi.pick ? " · הבחירה" : ""}</p>
+      <p class="badge" style="--c:${cat.color}">${esc(cat.heb)}${poi.pick ? " · ★ המומלץ" : ""}</p>
       <h2>${esc(poi.heb)}</h2>
       <p class="latin">${latin(poi.name)}</p>
       <p class="addr">${latin(poi.address)}</p>
@@ -370,7 +456,7 @@ function renderDossier(poi) {
         <iframe title="גוגל מפות" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </div>`;
-  ui.dossier.querySelector("[data-back]").addEventListener("click", clearSelection);
+  ui.dossier.querySelector("[data-back]").addEventListener("click", backToMap);
   ui.dossier.querySelector("[data-save]").addEventListener("click", () => toggleSave(poi.id));
   ui.dossier.querySelector("[data-embed]").addEventListener("click", (event) => toggleEmbed(event.currentTarget, poi));
   ui.dossier.querySelectorAll("[data-jump]").forEach((button) => {
@@ -383,6 +469,7 @@ function renderDossier(poi) {
     });
   });
   ui.dossier.scrollTop = 0;
+  ui.dossier.querySelector("[data-back]").focus({ preventScroll: true });
 }
 
 function photosHtml(poi) {
@@ -413,6 +500,9 @@ function priceHtml(poi) {
     const usd = latin(`$${poi.priceMin}–${poi.priceMax}`);
     const ils = latin(`₪${shekels(poi.priceMin)}–${shekels(poi.priceMax)}`);
     return `<p class="price">בערך ${usd} ${esc(poi.priceUnit)} (${ils}). הערכה לינואר 2027, לא הצעת מחיר.</p>`;
+  }
+  if (poi.cat === "metro") {
+    return `<p class="price">כרטיס לפי התעריף באתר של וינר ליניאן. לא שמים כאן מספר, הוא משתנה.</p>`;
   }
   return poi.vibe ? `<p class="price">${esc(poi.vibe)}</p>` : "";
 }
@@ -505,7 +595,7 @@ function closeOverlay() {
 }
 
 function dealsHtml() {
-  const hotels = pois.filter((poi) => poi.cat === "hotel");
+  const hotels = pois.filter((poi) => poi.cat === "hotel").sort((a, b) => a.priceBadge - b.priceBadge);
   return `
     <h2>דילים, טיסות ומלונות</h2>
     <p class="lead">הערכות לינואר 2027. דולר אחד מול 3.7 שקלים, מעוגל לעשרות. לא הצעת מחיר.</p>
@@ -536,24 +626,28 @@ function dealsHtml() {
       <a href="https://www.ayala.co.il/" target="_blank" rel="noopener noreferrer">איילה</a>
       <a href="https://www.ophirtours.co.il/" target="_blank" rel="noopener noreferrer">אופיר</a>
     </p>
-    <h3>ארבעה מלונות</h3>
-    <table class="grid">
-      <thead><tr><th>מלון</th><th>לילה</th><th>בקצרה</th></tr></thead>
+    <h3>${hotels.length} מלונות, לפי מחיר ללילה</h3>
+    <p>★ אדמירל הוא הבסיס המומלץ. הוא לא הזול ולא היקר. הלחיצה על השם פותחת את המלון על המפה.</p>
+    <table class="grid hotels">
+      <thead><tr><th>מלון</th><th>לילה</th><th>עד מריהילפר</th><th>בקצרה</th></tr></thead>
       <tbody>
         ${hotels.map((poi) => `<tr>
-          <td><button type="button" data-jump="${poi.id}">${esc(poi.heb)}</button></td>
+          <td><button type="button" data-jump="${poi.id}">${poi.pick ? "★ " : ""}${esc(poi.heb)}</button><span class="sub">${esc(poi.district)}</span></td>
           <td>${latin(`$${poi.priceMin}–${poi.priceMax}`)}<br>${latin(`₪${shekels(poi.priceMin)}–${shekels(poi.priceMax)}`)}</td>
+          <td>${esc(poi.toMariahilfer || poi.walk || "")}</td>
           <td>${esc(poi.pros[0])}. ${esc(poi.cons[0])}.</td>
         </tr>`).join("")}
       </tbody>
     </table>
+    <h3>פרנדורף, אם נשאר חצי יום</h3>
+    <p>אאוטלט מותגים מחוץ לעיר. רכבת אזורית מהאופטבאנהוף או שאטל, לא מטרו. החנויות סגורות בראשון, וב-1 בינואר וב-6 בינואר. <button type="button" data-jump="parndorf">הנקודה על המפה</button></p>
     <h3>תקציב</h3>
     <form id="budget" class="budget">
       <label>אנשים <input name="people" type="number" min="1" max="8" value="2"></label>
       <label>לילות <input name="nights" type="number" min="1" max="14" value="4"></label>
       <label>ימי אוכל <input name="days" type="number" min="1" max="14" value="4"></label>
       <label>טיסה לאדם, $ <input name="flight" type="number" min="0" value="310"></label>
-      <label>מלון לחדר ללילה, $ <input name="hotel" type="number" min="0" value="230"></label>
+      <label>מלון לחדר ללילה, $ <input name="hotel" type="number" min="0" value="115"></label>
       <label>אוכל לאדם ליום, $ <input name="food" type="number" min="0" value="45"></label>
       <label>נסיעות לאדם, $ <input name="transit" type="number" min="0" value="35"></label>
       <label>קניות לאדם, $ <input name="shop" type="number" min="0" value="150"></label>
