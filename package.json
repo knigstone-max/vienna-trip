@@ -1,0 +1,18 @@
+{
+  "name": "vienna-shoppers",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "dependencies": {
+    "@fontsource/heebo": "^5.2.8",
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1"
+  }
+}
