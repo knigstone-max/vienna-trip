@@ -1,215 +1,52 @@
 <!doctype html>
 <html lang="he" dir="rtl">
   <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>התפשפשות של שופהשים בוינה</title>
-    <meta name="description" content="4 ימים בוינה, ינואר 2027. קניות ואוכל, עם בסיס ב-Hotel Admiral ליד Mariahilfer Straße.">
+    <meta name="description" content="מפת כיס לארבעה ימים בוינה, ינואר 2027. מלונות, קניות, אוכל ומטרו.">
     <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml">
   </head>
   <body>
-    <header class="site-header">
-      <div class="wrap bar">
-        <a class="brand" href="index.html">שופהשים בוינה</a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">תפריט</button>
-        <nav id="site-nav" class="site-nav" aria-label="ראשי">
-          <a href="index.html" aria-current="page">בית</a>
-          <a href="shopping.html">שופינג</a>
-          <a href="food.html">אוכל</a>
-          <a href="deals.html">דילים</a>
-          <a href="map.html">מפה</a>
+    <div id="map" aria-label="מפת וינה"></div>
+    <header class="top">
+      <div class="top-row">
+        <div class="brand">
+          <strong>התפשפשות של שופהשים בוינה</strong>
+          <span>ינואר 2027 · 4 ימים · קניות ואוכל</span>
+        </div>
+        <nav class="actions" aria-label="פאנלים">
+          <button type="button" data-open="deals">דילים</button>
+          <button type="button" data-open="routes">מסלולים</button>
+          <button type="button" id="saved-toggle" aria-pressed="false">שמורים <b id="saved-count">0</b></button>
+          <button type="button" id="tile-toggle" aria-pressed="true">מפת לילה</button>
+          <button type="button" data-open="credits">קרדיט</button>
         </nav>
       </div>
+      <label class="search">
+        <span class="sr">חיפוש</span>
+        <input id="q" type="search" placeholder="חיפוש: שניצל, אדמירל, מטרו, זארה" autocomplete="off">
+      </label>
+      <div id="chips"></div>
+      <p class="ticker">חנויות סגורות ביום ראשון, וגם ב-1 בינואר וב-6 בינואר 2027. המחירים הערכה.</p>
     </header>
-
-    <main>
-      <section class="hero">
-        <div class="wrap">
-          <p class="kicker">ינואר 2027 · 4 ימים · קניות ואוכל</p>
-          <h1>התפשפשות של שופהשים בוינה</h1>
-          <p class="lede">בסיס ב־<bdi class="ltr">Hotel Admiral</bdi>, ברחוב שקט. שתיים עד שלוש דקות הליכה אל <bdi class="ltr">Mariahilfer Straße</bdi>. מכאן הולכים לקניות, לשוק ולקפה, ובלילות חוזרים בלי לנסוע.</p>
-          <nav class="jump" aria-label="בעמוד">
-            <a href="#hotel">המלון</a>
-            <a href="#maps">מפות</a>
-            <a href="#days">ארבעה ימים</a>
-          </nav>
-          <div class="note-grid" style="margin-top: 22px">
-            <article class="note">
-              <h2>Winter Sale</h2>
-              <p>בינואר הרשתות עדיין במבצעי חורף. מה שכתוב על השלט בחנות זה המחיר, לא מה שראיתם בפרסומת לפני החגים.</p>
-            </article>
-            <article class="note">
-              <h2>מה סגור</h2>
-              <p>חנויות סגורות ביום ראשון, וגם ב-1 וב-6 בינואר. בתי קפה ומסעדות בדרך כלל פתוחים. תבדקו שעות לפני שיוצאים בראשון.</p>
-            </article>
-          </div>
-          <figure class="hero-photo">
-            <img src="%BASE_URL%images/mariahilfer.jpg" alt="הולכי רגל וחנויות ברחוב Mariahilfer Straße, כולל שלטי H&amp;M ו-Zara" width="1280" height="853">
-            <figcaption>Mariahilfer Straße · Daniel-tbs · CC BY-SA 4.0</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section class="section" id="hotel">
-        <div class="wrap">
-          <div class="section-head">
-            <h2>Hotel Admiral</h2>
-            <p>מלון קטן ברחוב צדדי ברובע <bdi class="ltr">Neubau</bdi>, בשכונת <bdi class="ltr">Spittelberg</bdi>. לא על הרחוב הסואן, ועדיין בתוכו.</p>
-          </div>
-          <div class="panel">
-            <div class="hotel-grid">
-              <div>
-                <p><bdi>Karl-Schweighofer-Gasse 7, 1070 Vienna</bdi></p>
-                <ul class="facts">
-                  <li><strong>למריהילפר:</strong> 2–3 דקות הליכה.</li>
-                  <li><strong>MuseumsQuartier:</strong> מעבר לפינה, בערך 3 דקות.</li>
-                  <li><strong>Volkstheater:</strong> תחנת U2/U3, בערך 5 דקות הליכה.</li>
-                  <li><strong>המחיר:</strong> בערך <bdi class="ltr">$100–130</bdi> ללילה בינואר (בערך ₪370–480). הערכה, לא הצעת מחיר.</li>
-                </ul>
-                <p class="links">
-                  <a href="https://admiral.co.at/en/" target="_blank" rel="noopener noreferrer">אתר המלון</a>
-                  <a href="https://admiral.co.at/en/photogallery/" target="_blank" rel="noopener noreferrer">עוד תמונות</a>
-                  <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Admiral,+Karl-Schweighofer-Gasse+7,+1070+Vienna" target="_blank" rel="noopener noreferrer">גוגל מפות</a>
-                </p>
-              </div>
-              <div class="hotel-photos">
-                <figure class="shot shot-tall">
-                  <img src="%BASE_URL%images/hotel-exterior.jpg" alt="חזית Hotel Admiral ברחוב שקט, עם שלט HOTEL כחול" width="840" height="1120">
-                  <figcaption>החזית. צילום: Hotel Admiral, admiral.co.at</figcaption>
-                </figure>
-                <figure class="shot">
-                  <img src="%BASE_URL%images/hotel-lobby.jpg" alt="לובי Hotel Admiral עם כורסאות כתומות ורצפת אריחים" width="1600" height="1067">
-                  <figcaption>הלובי. צילום: Hotel Admiral, admiral.co.at</figcaption>
-                </figure>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" style="padding-top: 0">
-        <div class="wrap">
-          <div class="trio">
-            <figure>
-              <img src="%BASE_URL%images/mq.jpg" alt="החצר של MuseumsQuartier עם הספות האדומות" width="960" height="720">
-              <figcaption>MuseumsQuartier · Wikimedia Commons · CC BY-SA 3.0</figcaption>
-            </figure>
-            <figure>
-              <img src="%BASE_URL%images/naschmarkt.jpg" alt="מעבר בין מסעדות ב-Naschmarkt" width="1280" height="1920">
-              <figcaption>Naschmarkt · Slyronit · CC BY-SA 4.0</figcaption>
-            </figure>
-            <figure>
-              <img src="%BASE_URL%images/cafe-sperl.jpg" alt="חזית Café Sperl הצהובה בפינת הרחוב" width="1280" height="960">
-              <figcaption>Café Sperl · Jeremy Thompson · CC BY 2.0</figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="maps">
-        <div class="wrap">
-          <div class="section-head">
-            <h2>איפה הכל יושב</h2>
-            <p>מפת גוגל למקום אחד, ומתחת מפה עם כל הנקודות. <a href="map.html">למפה הגדולה</a>.</p>
-          </div>
-          <div class="switcher" role="group" aria-label="החלפת מקום במפת גוגל">
-            <button class="chip is-active" type="button" data-gswitch data-place="admiral" aria-pressed="true">מלון אדמירל</button>
-            <button class="chip" type="button" data-gswitch data-place="mariahilfer" aria-pressed="false">Mariahilfer</button>
-            <button class="chip" type="button" data-gswitch data-place="mq" aria-pressed="false">MuseumsQuartier</button>
-            <button class="chip" type="button" data-gswitch data-place="naschmarkt" aria-pressed="false">Naschmarkt</button>
-            <button class="chip" type="button" data-gswitch data-place="wien-mitte" aria-pressed="false">Wien Mitte</button>
-            <button class="chip" type="button" data-gswitch data-place="donau" aria-pressed="false">Donau Zentrum</button>
-            <button class="chip" type="button" data-gswitch data-place="scs" aria-pressed="false">SCS</button>
-          </div>
-          <iframe
-            id="home-gmap"
-            class="map-embed"
-            title="מפת גוגל של המקום שנבחר"
-            loading="eager"
-            referrerpolicy="no-referrer-when-downgrade"
-            src="https://maps.google.com/maps?q=Hotel+Admiral,+Karl-Schweighofer-Gasse+7,+1070+Vienna&amp;hl=iw&amp;z=16&amp;output=embed"
-          ></iframe>
-
-          <h3 style="margin: 28px 0 10px">כל המקומות</h3>
-          <div class="filters" role="group" aria-label="סינון נקודות">
-            <button class="chip is-active" type="button" data-home-filter="all" aria-pressed="true">הכל</button>
-            <button class="chip" type="button" data-home-filter="hotel" aria-pressed="false">מלון</button>
-            <button class="chip" type="button" data-home-filter="shop" aria-pressed="false">שופינג</button>
-            <button class="chip" type="button" data-home-filter="food" aria-pressed="false">אוכל</button>
-            <button class="chip" type="button" data-home-filter="area" aria-pressed="false">אזורים</button>
-          </div>
-          <ul class="legend">
-            <li><i class="dot hotel"></i> מלון</li>
-            <li><i class="dot shop"></i> שופינג</li>
-            <li><i class="dot food"></i> אוכל</li>
-            <li><i class="dot area"></i> אזור</li>
-          </ul>
-          <div id="home-leaflet" class="leaflet-map" role="region" aria-label="מפת כל המקומות"></div>
-          <p class="small muted" style="margin-top: 8px">SCS ו-Donau Zentrum רחוקים. ב״הכל״ המפה מתרחקת כדי להכניס אותם. לחצו על קטגוריה כדי להתקרב.</p>
-        </div>
-      </section>
-
-      <section class="section" id="days">
-        <div class="wrap">
-          <div class="section-head">
-            <h2>ארבעה ימים</h2>
-            <p>בלי נעילה על תאריכים. אם אחד הימים יוצא ראשון, 1 בינואר או 6 בינואר — תזיזו את הקניות.</p>
-          </div>
-          <div class="sheet-wrap">
-            <table class="sheet">
-              <caption class="muted">תוכנית קצרה, אפשר לשנות לפי מזג האוויר</caption>
-              <thead>
-                <tr><th>יום</th><th>מה עושים</th></tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td data-label="יום">1</td>
-                  <td data-label="מה עושים">נחיתה וצ׳ק-אין ב־<bdi class="ltr">Hotel Admiral</bdi>. סיבוב רגלי במריהילפר וב־<bdi class="ltr">MuseumsQuartier</bdi>. אם זה ראשון — קפה ואוכל, החנויות סגורות.</td>
-                </tr>
-                <tr>
-                  <td data-label="יום">2</td>
-                  <td data-label="מה עושים">קניות במריהילפר: <bdi class="ltr">Zara, H&amp;M, Gerngross, Peek &amp; Cloppenburg</bdi>. אחר כך <bdi class="ltr">Neubaugasse</bdi>. ערב: <bdi class="ltr">Schnitzelwirt</bdi> אם זה לא שני, או <bdi class="ltr">7Stern</bdi>.</td>
-                </tr>
-                <tr>
-                  <td data-label="יום">3</td>
-                  <td data-label="מה עושים">יום קניון. <bdi class="ltr">Wien Mitte</bdi> אם בא לכם קרוב, <bdi class="ltr">Donau Zentrum</bdi> אם בא לכם גדול. ערב: <bdi class="ltr">Naschmarkt</bdi> או <bdi class="ltr">Café Sperl</bdi>.</td>
-                </tr>
-                <tr>
-                  <td data-label="יום">4</td>
-                  <td data-label="מה עושים">SCS אם נשאר כוח ליום מחוץ לעיר. אם הטיסה אחר הצהריים — סבב אחרון במריהילפר ויוצאים.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <div class="wrap">
-        <p>מחירים בדולרים. השקלים לפי שער משוער של דולר אחד מול 3.7 שקלים, לינואר 2027. זו הערכה. בקופה בוינה משלמים ביורו.</p>
-        <p>תמונות הרחובות, הקניונים והאוכל מ־<bdi class="ltr">Wikimedia Commons</bdi>. תמונות המלון מהגלריה הציבורית באתר <bdi class="ltr">Hotel Admiral</bdi>.</p>
-        <details class="credits" id="credits">
-          <summary>קרדיטים לתמונות</summary>
-          <ul>
-            <li>Mariahilfer Straße — Daniel-tbs, <a href="https://commons.wikimedia.org/wiki/File:Fu%C3%9Fg%C3%A4ngerzone_Mariahilfer_Stra%C3%9Fe_nach_Umbau_1.JPG">CC BY-SA 4.0</a></li>
-            <li>Gerngross — Ailura, <a href="https://commons.wikimedia.org/wiki/File:20150822_Gerngross_2881.jpg">CC BY-SA 3.0 at</a></li>
-            <li>MuseumsQuartier — <a href="https://commons.wikimedia.org/wiki/File:Museumsquartier-Innenhof.JPG">CC BY-SA 3.0</a></li>
-            <li>Naschmarkt — Slyronit, <a href="https://commons.wikimedia.org/wiki/File:Naschmarkt,_Vienna.jpg">CC BY-SA 4.0</a></li>
-            <li>דוכן בנאשמרקט — böhringer friedrich, <a href="https://commons.wikimedia.org/wiki/File:2012_am_Wiener_Naschmarkt_2.JPG">CC BY-SA 3.0 at</a></li>
-            <li>Donau Zentrum — JoeTimBlackMax Matthias F., <a href="https://commons.wikimedia.org/wiki/File:Donauzentrum_neu_2.jpg">CC BY-SA 3.0</a></li>
-            <li>Shopping City Süd — Christoph Leeb, <a href="https://commons.wikimedia.org/wiki/File:Shopping_City_S%C3%BCd.jpg">CC BY-SA 3.0</a></li>
-            <li>Wien Mitte — C.Stadler/Bwag, <a href="https://commons.wikimedia.org/wiki/File:Wien_-_Bahnhof_Wien_Mitte.JPG">CC BY-SA 4.0</a></li>
-            <li>Café Sperl, חזית — Jeremy Thompson, <a href="https://commons.wikimedia.org/wiki/File:Caf%C3%A9_Sperl,_Wien.jpg">CC BY 2.0</a></li>
-            <li>Café Sperl, פנים — Geolina163, <a href="https://commons.wikimedia.org/wiki/File:Cafe_Sperl_Eingang.jpg">CC BY-SA 4.0</a></li>
-            <li>Favoritenstraße — Gugerell, <a href="https://commons.wikimedia.org/wiki/File:Wien_10_Favoritenstra%C3%9Fe_096_a.jpg">CC0</a></li>
-            <li>Meidlinger Hauptstraße — Gugerell, <a href="https://commons.wikimedia.org/wiki/File:Wien_12_Meidlinger_Hauptstra%C3%9Fe_039_a.jpg">CC0</a></li>
-            <li>שניצל ב-Glacis Beisl — <a href="https://commons.wikimedia.org/wiki/File:Glacis_Beisl_Wiener_Schnitzel.jpg">CC BY 2.0</a></li>
-            <li>Hotel Admiral — הגלריה הציבורית ב-<a href="https://admiral.co.at/en/photogallery/">admiral.co.at</a></li>
-          </ul>
-        </details>
+    <aside class="dock" id="dock">
+      <button type="button" id="dock-handle">רשימה</button>
+      <div id="list-view">
+        <p id="list-meta"></p>
+        <div id="list"></div>
       </div>
-    </footer>
+      <article id="dossier" hidden></article>
+    </aside>
+    <div id="route-banner" hidden></div>
+    <p id="zone">וינה · ינואר 2027</p>
+    <div class="overlay" id="overlay" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+        <button type="button" id="overlay-close">סגירה</button>
+        <div id="overlay-body"></div>
+      </div>
+    </div>
+    <noscript><p class="noscript">המפה צריכה JavaScript.</p></noscript>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
