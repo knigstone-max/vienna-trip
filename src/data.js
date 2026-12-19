@@ -27,7 +27,15 @@ export const cats = {
 export const presets = {
   food: ["austrian", "meat", "italian", "dairy", "bar", "street"],
   shop: ["mall", "shop"],
+  hotelMetro: ["hotel", "metro"],
 };
+
+export const groups = [
+  { id: "stay", heb: "מלונות", cats: ["hotel"] },
+  { id: "shop", heb: "שופינג", cats: ["mall", "shop"] },
+  { id: "food", heb: "אוכל ושתייה", cats: ["austrian", "meat", "italian", "dairy", "bar", "street"] },
+  { id: "move", heb: "תחבורה ואטרקציות", cats: ["metro", "landmark"] },
+];
 
 export const lines = {
   U1: { heb: "אדום", color: "#e30613" },

@@ -17,7 +17,6 @@
         </div>
         <nav class="actions" aria-label="פאנלים">
           <button type="button" data-open="deals">דילים</button>
-          <button type="button" data-open="routes">מסלולים</button>
           <button type="button" id="saved-toggle" aria-pressed="false">שמורים <b id="saved-count">0</b></button>
           <button type="button" id="tile-toggle" aria-pressed="true">מפת לילה</button>
           <button type="button" data-open="credits">קרדיט</button>
@@ -27,7 +26,19 @@
         <span class="sr">חיפוש</span>
         <input id="q" type="search" placeholder="חיפוש: שניצל, אדמירל, מטרו, זארה" autocomplete="off">
       </label>
-      <div id="chips"></div>
+      <div class="hud-row">
+        <div class="filter-wrap">
+          <button type="button" id="filter-toggle" class="hud-btn" aria-expanded="false" aria-controls="filter-panel">סינון מפה (84/84) ▾</button>
+          <div id="filter-panel" class="filter-panel" hidden>
+            <div class="filter-quick" id="filter-quick"></div>
+            <p class="filter-hint">מה שמסומן מופיע על המפה.</p>
+            <div id="filter-scroll" class="filter-scroll"></div>
+            <button type="button" id="filter-done" class="filter-done">סגור / הצג על המפה</button>
+          </div>
+        </div>
+        <button type="button" id="plan-toggle" class="hud-btn">🗓️ תכנון לפי ימים</button>
+      </div>
+      <div id="filter-badges" class="filter-badges"></div>
       <p class="ticker">חנויות סגורות ביום ראשון, וגם ב-1 בינואר וב-6 בינואר 2027. המחירים הערכה.</p>
     </header>
     <aside class="dock" id="dock">
@@ -46,6 +57,7 @@
         <div id="overlay-body"></div>
       </div>
     </div>
+    <p id="toast" class="toast" hidden>הועתק!</p>
     <noscript><p class="noscript">המפה צריכה JavaScript.</p></noscript>
     <script type="module" src="/src/main.js"></script>
   </body>

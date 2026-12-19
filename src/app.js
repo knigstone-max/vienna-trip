@@ -1,10 +1,29 @@
 import L from "leaflet";
-import { RATE, cats, credits, days, lines, pois, presets, shekels } from "./data.js";
+import { groups, RATE, cats, credits, lines, pois, presets, shekels } from "./data.js";
+import {
+  STAYS,
+  WEEKDAYS,
+  blankDay,
+  classicTemplate,
+  closedOnSunday,
+  dayDirectionsUrl,
+  dayTimeline,
+  defaultMinutes,
+  defaultPlan,
+  formatClock,
+  formatDistance,
+  sanitizePlan,
+  shopTemplate,
+  weekdayById,
+  whatsappText,
+} from "./plan.js";
 
 const base = import.meta.env.BASE_URL;
 const byId = new Map(pois.map((poi) => [poi.id, poi]));
+const stations = pois.filter((poi) => poi.cat === "metro");
 const SAVED_KEY = "vienna-trip-saved";
 const TILE_KEY = "vienna-trip-tiles";
+const PLAN_KEY = "vienna-trip-plan";
 
 const ICONS = {
   hotel: `<path d="M3 18V9h5V5h8v4h5v9"/><path d="M3 14h18"/>`,
@@ -26,7 +45,8 @@ const state = {
   saved: loadSaved(),
   savedOnly: false,
   sunday: false,
-  day: null,
+  plan: loadPlan(),
+  routeDay: null,
   selected: null,
   tiles: localStorage.getItem(TILE_KEY) === "streets" ? "streets" : "night",
 };
@@ -35,21 +55,17 @@ let map;
 let markers;
 let routeLine;
 let routeShade;
+let legMarkers = [];
 let dossierFor = null;
 let labelsOn = false;
-const built = {};
+let toastTimer = 0;
 
 const ui = {};
 
 export function init() {
-  for (const day of days) {
-    for (const id of day.ids) {
-      if (!byId.has(id)) console.error("missing route stop", id);
-    }
-  }
   cacheUi();
   buildMap();
-  renderChips();
+  renderFilter();
   bindShell();
   sync();
   map.fitBounds(L.latLngBounds(frameList(pois).map((poi) => [poi.lat, poi.lng])), pads());
@@ -58,7 +74,7 @@ export function init() {
 }
 
 function cacheUi() {
-  for (const id of ["q", "chips", "dock", "dock-handle", "list-view", "list-meta", "list", "dossier", "overlay", "overlay-body", "overlay-close", "route-banner", "zone", "tile-toggle", "saved-toggle", "saved-count"]) {
+  for (const id of ["q", "dock", "dock-handle", "list-view", "list-meta", "list", "dossier", "overlay", "overlay-body", "overlay-close", "route-banner", "zone", "tile-toggle", "saved-toggle", "saved-count", "filter-toggle", "filter-panel", "filter-quick", "filter-scroll", "filter-done", "filter-badges", "plan-toggle", "toast"]) {
     ui[id] = document.getElementById(id);
   }
 }
@@ -67,7 +83,7 @@ function buildMap() {
   map = L.map(document.getElementById("map"), {
     zoomControl: true,
     scrollWheelZoom: true,
-    minZoom: 11,
+    minZoom: 10,
   });
   map.attributionControl.setPosition("bottomleft");
   map.attributionControl.setPrefix(false);
@@ -131,8 +147,22 @@ function bindShell() {
   ui.overlay.addEventListener("click", (event) => {
     if (event.target === ui.overlay) closeOverlay();
   });
+  ui["filter-toggle"].addEventListener("click", () => {
+    toggleFilter();
+  });
+  ui["filter-done"].addEventListener("click", () => toggleFilter(false));
+  ui["plan-toggle"].addEventListener("click", openPlanner);
+  document.addEventListener("click", (event) => {
+    if (ui["filter-panel"].hidden) return;
+    if (event.target.closest(".filter-wrap")) return;
+    toggleFilter(false);
+  });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
+    if (!ui["filter-panel"].hidden) {
+      toggleFilter(false);
+      return;
+    }
     if (!ui.overlay.hidden) {
       closeOverlay();
       return;
@@ -142,70 +172,87 @@ function bindShell() {
   paintTileButton();
 }
 
-function renderChips() {
-  const buttons = Object.entries(cats).map(([id, cat]) => (
-    `<button type="button" class="chip" data-cat="${id}" aria-pressed="true" style="--c:${cat.color}">
-      <svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>
-      <span>${cat.chip || cat.heb}</span>
-      <b class="count">0</b>
-    </button>`
+function renderFilter() {
+  const quick = [
+    ["all", "הצג הכל"],
+    ["none", "נקה הכל"],
+    ["food", "אוכל ושתייה"],
+    ["shop", "שופינג"],
+    ["hotelmetro", "מלונות + מטרו"],
+  ];
+  ui["filter-quick"].innerHTML = quick.map(([id, label]) => (
+    `<button type="button" data-filter="${id}">${label}</button>`
   )).join("");
-  ui.chips.innerHTML = `
-    <button type="button" class="chip ghost" data-act="all" aria-pressed="true">הכל</button>
-    <button type="button" class="chip ghost" data-act="clear">נקה</button>
-    <button type="button" class="chip ghost" data-act="food">אוכל</button>
-    <button type="button" class="chip ghost" data-act="shopping">שופינג</button>
-    ${buttons}
-    <button type="button" class="chip sun" data-act="sunday" aria-pressed="false">ראשון</button>
-    <button type="button" class="chip ghost" data-act="fit">התאם מפה</button>`;
-  ui.chips.addEventListener("click", (event) => {
-    const button = event.target.closest("button");
+  ui["filter-scroll"].innerHTML = groups.map((group) => `
+    <section class="filter-group">
+      <h3>${esc(group.heb)}</h3>
+      ${group.cats.map((id) => {
+        const cat = cats[id];
+        const count = pois.filter((poi) => poi.cat === id).length;
+        return `<div class="filter-row">
+          <label>
+            <input type="checkbox" data-cat="${id}" checked>
+            <span class="tick" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" style="color:${cat.color}">${ICONS[id]}</svg>
+            <span class="filter-name">${esc(cat.heb)}</span>
+            <b>${count}</b>
+          </label>
+          <button type="button" class="solo" data-solo="${id}">רק זה</button>
+        </div>`;
+      }).join("")}
+    </section>`).join("") + `
+    <label class="filter-row sunday-row">
+      <input type="checkbox" data-sunday>
+      <span class="tick" aria-hidden="true"></span>
+      <span class="filter-name">רק מקומות שפתוחים בראשון</span>
+    </label>`;
+  ui["filter-quick"].addEventListener("click", (event) => {
+    const button = event.target.closest("[data-filter]");
     if (!button) return;
-    if (button.dataset.cat) {
-      state.cats[button.dataset.cat] = !state.cats[button.dataset.cat];
-      sync({ refit: true });
-      return;
-    }
-    if (button.dataset.act === "sunday") {
-      state.sunday = !state.sunday;
-      sync({ refit: true });
-    } else if (button.dataset.act === "all") {
+    const act = button.dataset.filter;
+    if (act === "all") {
       for (const id of Object.keys(state.cats)) state.cats[id] = true;
       state.sunday = false;
-      sync({ refit: true });
-    } else if (button.dataset.act === "food") {
-      setOnly(presets.food);
-      sync({ refit: true });
-    } else if (button.dataset.act === "shopping") {
-      setOnly(presets.shop);
-      sync({ refit: true });
-    } else if (button.dataset.act === "clear") {
-      state.q = "";
-      ui.q.value = "";
-      state.savedOnly = false;
-      state.sunday = false;
-      state.day = null;
-      ui["saved-toggle"].setAttribute("aria-pressed", "false");
-      for (const id of Object.keys(state.cats)) state.cats[id] = true;
-      sync({ refit: true });
-    } else if (button.dataset.act === "fit") {
-      const visible = pois.filter((poi) => matches(poi));
-      const target = visible.length ? frameList(visible) : frameList(pois);
-      map.fitBounds(L.latLngBounds(target.map((poi) => [poi.lat, poi.lng])), pads());
-    }
+    } else if (act === "none") {
+      for (const id of Object.keys(state.cats)) state.cats[id] = false;
+    } else if (act === "food") setOnly(presets.food);
+    else if (act === "shop") setOnly(presets.shop);
+    else if (act === "hotelmetro") setOnly(presets.hotelMetro);
+    sync({ refit: true });
   });
+  ui["filter-scroll"].addEventListener("change", (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement)) return;
+    if (input.dataset.cat) state.cats[input.dataset.cat] = input.checked;
+    else if (input.hasAttribute("data-sunday")) state.sunday = input.checked;
+    sync({ refit: true });
+  });
+  ui["filter-scroll"].addEventListener("click", (event) => {
+    const button = event.target.closest("[data-solo]");
+    if (!button) return;
+    setOnly([button.dataset.solo]);
+    sync({ refit: true });
+  });
+}
+
+function toggleFilter(force) {
+  const open = force == null ? ui["filter-panel"].hidden : Boolean(force);
+  ui["filter-panel"].hidden = !open;
+  ui["filter-toggle"].setAttribute("aria-expanded", open ? "true" : "false");
 }
 
 function setOnly(ids) {
   for (const id of Object.keys(state.cats)) state.cats[id] = ids.includes(id);
+  state.sunday = false;
 }
 
 function sync(options = {}) {
-  updateChips();
+  updateFilter();
+  updatePlanButton();
   updateList();
   updateMarkers();
   drawRoute(Boolean(options.fitDay));
-  if (options.refit && !state.day) maybeFit();
+  if (options.refit && state.routeDay == null) maybeFit();
   if (state.selected) {
     if (dossierFor !== state.selected) renderDossier(byId.get(state.selected));
     else updateSaveButton();
@@ -236,10 +283,8 @@ function matches(poi, options = {}) {
 }
 
 function listed() {
-  if (state.day) {
-    const day = days.find((item) => item.id === state.day);
-    return day.ids.map((id) => byId.get(id)).filter((poi) => poi && matches(poi));
-  }
+  const route = routeStops();
+  if (route) return route;
   const order = Object.keys(cats);
   return pois.filter((poi) => matches(poi)).slice().sort((a, b) => {
     const byCat = order.indexOf(a.cat) - order.indexOf(b.cat);
@@ -249,17 +294,44 @@ function listed() {
   });
 }
 
-function updateChips() {
-  for (const id of Object.keys(cats)) {
-    const button = ui.chips.querySelector(`[data-cat="${id}"]`);
-    button.setAttribute("aria-pressed", state.cats[id] ? "true" : "false");
-    button.querySelector(".count").textContent = String(pois.filter((poi) => poi.cat === id && matches(poi, { cat: false })).length);
+function routeStops() {
+  if (state.routeDay == null) return null;
+  const day = state.plan.days[state.routeDay];
+  if (!day) return null;
+  return day.stops.map((stop) => byId.get(stop.poiId)).filter(Boolean);
+}
+
+function updateFilter() {
+  const visible = pois.filter((poi) => matches(poi)).length;
+  ui["filter-toggle"].textContent = `סינון מפה (${visible}/${pois.length}) ▾`;
+  ui["filter-toggle"].setAttribute("aria-expanded", ui["filter-panel"].hidden ? "false" : "true");
+  for (const input of ui["filter-scroll"].querySelectorAll("[data-cat]")) {
+    input.checked = Boolean(state.cats[input.dataset.cat]);
   }
-  ui.chips.querySelector('[data-act="sunday"]').setAttribute("aria-pressed", state.sunday ? "true" : "false");
-  const allOn = Object.values(state.cats).every(Boolean);
-  ui.chips.querySelector('[data-act="all"]').setAttribute("aria-pressed", allOn ? "true" : "false");
-  ui.chips.querySelector('[data-act="food"]').setAttribute("aria-pressed", exactCats(presets.food) ? "true" : "false");
-  ui.chips.querySelector('[data-act="shopping"]').setAttribute("aria-pressed", exactCats(presets.shop) ? "true" : "false");
+  const sunday = ui["filter-scroll"].querySelector("[data-sunday]");
+  if (sunday) sunday.checked = state.sunday;
+  const allOn = Object.values(state.cats).every(Boolean) && !state.sunday;
+  const noneOn = Object.values(state.cats).every((on) => !on);
+  const badges = [];
+  if (noneOn) badges.push(`<span class="fbadge">המפה ריקה</span>`);
+  else if (!allOn || state.sunday) {
+    for (const [id, on] of Object.entries(state.cats)) {
+      if (!on) continue;
+      badges.push(`<span class="fbadge" style="--c:${cats[id].color}">${esc(cats[id].chip || cats[id].heb)}</span>`);
+    }
+    if (state.sunday) badges.push(`<span class="fbadge">פתוח בראשון</span>`);
+  }
+  ui["filter-badges"].innerHTML = badges.join("");
+  for (const button of ui["filter-quick"].querySelectorAll("[data-filter]")) {
+    const act = button.dataset.filter;
+    const pressed = act === "all" ? allOn
+      : act === "none" ? noneOn
+        : act === "food" ? exactCats(presets.food)
+          : act === "shop" ? exactCats(presets.shop)
+            : act === "hotelmetro" ? exactCats(presets.hotelMetro)
+              : false;
+    button.setAttribute("aria-pressed", pressed ? "true" : "false");
+  }
 }
 
 function exactCats(ids) {
@@ -268,7 +340,7 @@ function exactCats(ids) {
 
 function updateList() {
   const items = listed();
-  const day = days.find((item) => item.id === state.day);
+  const day = state.routeDay == null ? null : state.plan.days[state.routeDay];
   ui["list-meta"].textContent = day
     ? `${day.title}. ${items.length} עצירות על הקו. השאר על המפה, מעומעמים.`
     : `${items.length} נקודות`;
@@ -300,22 +372,23 @@ function updateList() {
 }
 
 function updateMarkers() {
-  const routeIds = state.day ? days.find((item) => item.id === state.day).ids : [];
+  const routeIds = routeStops()?.map((poi) => poi.id) || [];
+  const onRoute = new Set(routeIds);
   for (const poi of pois) {
     const marker = markers.get(poi.id);
-    const visible = matches(poi);
-    const onMap = map.hasLayer(marker);
-    if (visible && !onMap) marker.addTo(map);
-    if (!visible && onMap) map.removeLayer(marker);
+    const visible = matches(poi) || onRoute.has(poi.id);
+    const shown = map.hasLayer(marker);
+    if (visible && !shown) marker.addTo(map);
+    if (!visible && shown) map.removeLayer(marker);
     marker.setIcon(iconFor(poi, routeIds));
-    marker.setZIndexOffset(state.selected === poi.id ? 1400 : poi.cat === "hotel" ? 900 : 220);
+    marker.setZIndexOffset(state.selected === poi.id ? 1400 : poi.cat === "hotel" ? 900 : onRoute.has(poi.id) ? 600 : 220);
   }
 }
 
-function iconFor(poi, routeIds = state.day ? days.find((item) => item.id === state.day).ids : []) {
+function iconFor(poi, routeIds = []) {
   const cat = cats[poi.cat];
   const onRoute = routeIds.includes(poi.id);
-  const dim = Boolean(state.day) && !onRoute;
+  const dim = state.routeDay != null && !onRoute;
   const order = onRoute ? routeIds.indexOf(poi.id) + 1 : 0;
   const flags = `${dim ? " is-dim" : ""}${onRoute ? " is-route" : ""}${state.saved.has(poi.id) ? " is-saved" : ""}${state.selected === poi.id ? " is-on" : ""}`;
   if (poi.cat === "hotel") {
@@ -352,28 +425,63 @@ function hotelTip(poi) {
 }
 
 function drawRoute(fit) {
+  clearRoute();
+  const day = state.routeDay == null ? null : state.plan.days[state.routeDay];
+  ui["route-banner"].hidden = !day;
+  if (!day) return;
+  const timeline = dayTimeline(day, byId, stations);
+  const latlngs = timeline.rows.map((row) => [row.poi.lat, row.poi.lng]);
+  if (latlngs.length >= 2) {
+    routeShade = L.polyline(latlngs, {
+      className: "day-route-shade",
+      color: "#07080c",
+      weight: 9,
+      opacity: 0.72,
+      interactive: false,
+    }).addTo(map);
+    routeLine = L.polyline(latlngs, {
+      className: "day-route",
+      color: "#e8c45c",
+      weight: 4,
+      opacity: 0.95,
+      dashArray: "12 8",
+      interactive: false,
+    }).addTo(map);
+    for (let index = 1; index < timeline.rows.length; index += 1) {
+      const row = timeline.rows[index];
+      const prev = timeline.rows[index - 1];
+      const marker = L.marker([(prev.poi.lat + row.poi.lat) / 2, (prev.poi.lng + row.poi.lng) / 2], {
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: 700,
+        icon: L.divIcon({
+          className: "leg-label-wrap",
+          html: `<span class="leg-label">🚶 ${row.leg.walkMin} דק׳</span>`,
+          iconSize: [84, 26],
+          iconAnchor: [42, 13],
+        }),
+      }).addTo(map);
+      legMarkers.push(marker);
+    }
+  }
+  const dayNo = state.routeDay + 1;
+  ui["route-banner"].innerHTML = `<strong>יום ${dayNo} · ${esc(day.title)}</strong><span>הליכה ${esc(formatDistance(timeline.walkKm))} · ${timeline.walkMin} דק׳ · סיום ${latin(formatClock(timeline.finish))}</span><button type="button" id="route-clear">סגור מסלול</button>`;
+  ui["route-banner"].querySelector("#route-clear").addEventListener("click", () => {
+    state.routeDay = null;
+    sync();
+  });
+  if (!fit) return;
+  if (routeLine) map.fitBounds(routeLine.getBounds(), pads());
+  else if (latlngs.length === 1) map.flyTo(latlngs[0], 15, { duration: 0.5 });
+}
+
+function clearRoute() {
   if (routeLine) map.removeLayer(routeLine);
   if (routeShade) map.removeLayer(routeShade);
   routeLine = null;
   routeShade = null;
-  const day = days.find((item) => item.id === state.day);
-  ui["route-banner"].hidden = !day;
-  if (!day) return;
-  const latlngs = day.ids.map((id) => byId.get(id)).filter(Boolean).map((poi) => [poi.lat, poi.lng]);
-  routeShade = L.polyline(latlngs, { color: "#07080c", weight: 9, opacity: 0.72, interactive: false }).addTo(map);
-  routeLine = L.polyline(latlngs, {
-    color: "#e8c45c",
-    weight: day.mode === "walk" ? 4 : 3,
-    opacity: 0.95,
-    dashArray: day.mode === "walk" ? "12 8" : "1 11",
-    interactive: false,
-  }).addTo(map);
-  ui["route-banner"].innerHTML = `<strong>${esc(day.title)}</strong><span>${esc(day.blurb)}</span><button type="button" id="route-clear">סגור מסלול</button>`;
-  ui["route-banner"].querySelector("#route-clear").addEventListener("click", () => {
-    state.day = null;
-    sync();
-  });
-  if (fit) map.fitBounds(routeLine.getBounds(), pads());
+  for (const marker of legMarkers) map.removeLayer(marker);
+  legMarkers = [];
 }
 
 function frameList(list) {
@@ -390,6 +498,7 @@ function maybeFit() {
 function select(id) {
   const poi = byId.get(id);
   if (!poi) return;
+  if (!ui.overlay.hidden && ui.overlay.dataset.which === "plan") closeOverlay();
   state.selected = id;
   sync();
   ui.dock.classList.add("is-open");
@@ -412,13 +521,13 @@ function renderDossier(poi) {
   ui["list-view"].hidden = true;
   ui.dossier.hidden = false;
   const cat = cats[poi.cat];
-  const day = days.find((item) => item.id === state.day);
-  const routeIndex = day ? day.ids.indexOf(poi.id) : -1;
+  const route = routeStops() || [];
+  const routeIndex = route.findIndex((item) => item.id === poi.id);
   const station = poi.metro ? byId.get(poi.metro) : null;
   const near = poi.cat === "metro" ? nearby(poi) : [];
   const steps = [
     routeIndex > 0 ? `<button type="button" data-step="-1">הקודם</button>` : "",
-    day && routeIndex >= 0 && routeIndex < day.ids.length - 1 ? `<button type="button" data-step="1">הבא</button>` : "",
+    routeIndex >= 0 && routeIndex < route.length - 1 ? `<button type="button" data-step="1">הבא</button>` : "",
   ].filter(Boolean).join("");
   ui.dossier.innerHTML = `
     <div class="dossier-back">
@@ -437,6 +546,7 @@ function renderDossier(poi) {
       ${poi.metroNote ? `<p>${esc(poi.metroNote)}</p>` : ""}
       ${sundayBadge(poi)}
       ${priceHtml(poi)}
+      ${dayPicksHtml(poi)}
       <h3>למה ללכת</h3>
       <p>${esc(poi.why)}</p>
       <h3>מה עושים שם</h3>
@@ -464,12 +574,47 @@ function renderDossier(poi) {
   });
   ui.dossier.querySelectorAll("[data-step]").forEach((button) => {
     button.addEventListener("click", () => {
-      const next = day.ids[routeIndex + Number(button.dataset.step)];
-      if (next) select(next);
+      const next = route[routeIndex + Number(button.dataset.step)];
+      if (next) select(next.id);
     });
   });
+  bindDayPicks();
   ui.dossier.scrollTop = 0;
   ui.dossier.querySelector("[data-back]").focus({ preventScroll: true });
+}
+
+function dayPicksHtml(poi) {
+  const buttons = state.plan.days.map((day, index) => {
+    const on = day.stops.some((stop) => stop.poiId === poi.id);
+    return `<button type="button" data-add-day="${index}" aria-pressed="${on ? "true" : "false"}">${on ? `✓ ביום ${index + 1}` : `יום ${index + 1}`}</button>`;
+  }).join("");
+  return `<div class="day-picks" id="day-picks">
+    <p>➕ הוסף ליום...</p>
+    <div class="day-picks-row">${buttons}</div>
+  </div>`;
+}
+
+function bindDayPicks() {
+  ui.dossier.querySelectorAll("[data-add-day]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const index = Number(button.dataset.addDay);
+      const day = state.plan.days[index];
+      if (!day || !state.selected) return;
+      const at = day.stops.findIndex((stop) => stop.poiId === state.selected);
+      if (at >= 0) day.stops.splice(at, 1);
+      else day.stops.push({ poiId: state.selected, minutes: defaultMinutes(byId.get(state.selected)), note: "" });
+      commitPlan();
+    });
+  });
+}
+
+function paintDayPicks() {
+  const box = ui.dossier.querySelector("#day-picks");
+  if (!box || !state.selected) return;
+  const poi = byId.get(state.selected);
+  if (!poi) return;
+  box.outerHTML = dayPicksHtml(poi);
+  bindDayPicks();
 }
 
 function photosHtml(poi) {
@@ -554,10 +699,11 @@ function kilometers(a, b) {
 }
 
 function openOverlay(which) {
+  toggleFilter(false);
+  document.body.classList.remove("plan-open");
   ui.overlay.hidden = false;
   ui.overlay.dataset.which = which;
   if (which === "deals") ui["overlay-body"].innerHTML = dealsHtml();
-  else if (which === "routes") ui["overlay-body"].innerHTML = routesHtml();
   else ui["overlay-body"].innerHTML = creditsHtml();
   bindOverlay(which);
   ui["overlay-close"].focus();
@@ -578,26 +724,18 @@ function bindOverlay(which) {
       });
     });
   }
-  if (which === "routes") {
-    ui["overlay-body"].querySelectorAll("[data-day]").forEach((button) => {
-      button.addEventListener("click", () => {
-        state.day = state.day === button.dataset.day ? null : button.dataset.day;
-        for (const id of Object.keys(state.cats)) state.cats[id] = true;
-        closeOverlay();
-        sync({ fitDay: true });
-      });
-    });
-  }
 }
 
 function closeOverlay() {
   ui.overlay.hidden = true;
+  delete ui.overlay.dataset.which;
+  document.body.classList.remove("plan-open");
 }
 
 function dealsHtml() {
   const hotels = pois.filter((poi) => poi.cat === "hotel").sort((a, b) => a.priceBadge - b.priceBadge);
   return `
-    <h2>דילים, טיסות ומלונות</h2>
+    <h2 id="overlay-title">דילים, טיסות ומלונות</h2>
     <p class="lead">הערכות לינואר 2027. דולר אחד מול 3.7 שקלים, מעוגל לעשרות. לא הצעת מחיר.</p>
     <h3>טיסות תל אביב–וינה</h3>
     <p>אל על, בלו בירד ואוסטריאן. בערך ${latin("$230–380")} הלוך-חזור (₪850–1,400). מי שזול תלוי בתאריך, לא בשם החברה.</p>
@@ -686,23 +824,9 @@ function budgetHtml(input) {
   </table>`;
 }
 
-function routesHtml() {
-  return `
-    <h2>מסלולים לארבעה ימים</h2>
-    <p class="lead">בוחרים יום, והמפה מדגישה את העצירות ומושכת קו. יום 1 הליכה. השאר כוללים מטרו, והקו מקווקו.</p>
-    <div class="day-list">
-      ${days.map((day) => `<article>
-        <h3>${esc(day.title)}</h3>
-        <p>${esc(day.blurb)}</p>
-        <ol>${day.ids.map((id) => `<li>${esc(byId.get(id).heb)}</li>`).join("")}</ol>
-        <button type="button" data-day="${day.id}">${state.day === day.id ? "המסלול על המפה" : "הצג על המפה"}</button>
-      </article>`).join("")}
-    </div>`;
-}
-
 function creditsHtml() {
   return `
-    <h2>קרדיט לתמונות</h2>
+    <h2 id="overlay-title">קרדיט לתמונות</h2>
     <p class="lead">15 תמונות שמורות באתר. תמונות המלון מהגלריה הציבורית שלו. השאר מוויקימדיה.</p>
     <ul class="credits">${credits.map((item) => `<li>
       <img src="${base}images/${item.file}" alt="" width="320" height="200">
@@ -740,6 +864,329 @@ function syncHud() {
   const height = document.querySelector(".top").offsetHeight;
   document.documentElement.style.setProperty("--hud", `${height}px`);
   map.invalidateSize();
+}
+
+function loadPlan() {
+  try {
+    return sanitizePlan(JSON.parse(localStorage.getItem(PLAN_KEY) || "null"), new Set(byId.keys()));
+  } catch {
+    return defaultPlan();
+  }
+}
+
+function savePlan() {
+  localStorage.setItem(PLAN_KEY, JSON.stringify(state.plan));
+}
+
+function updatePlanButton() {
+  const count = state.plan.days.reduce((sum, day) => sum + day.stops.length, 0);
+  ui["plan-toggle"].textContent = `🗓️ תכנון לפי ימים (${count})`;
+}
+
+function commitPlan() {
+  savePlan();
+  if (!ui.overlay.hidden && ui.overlay.dataset.which === "plan") renderPlanner();
+  paintDayPicks();
+  sync();
+}
+
+function openPlanner() {
+  toggleFilter(false);
+  ui.overlay.hidden = false;
+  ui.overlay.dataset.which = "plan";
+  document.body.classList.add("plan-open");
+  renderPlanner({ focus: true });
+}
+
+function renderPlanner(options = {}) {
+  const sheet = ui.overlay.querySelector(".sheet");
+  const keep = sheet ? sheet.scrollTop : 0;
+  const active = state.plan.days[state.plan.active];
+  const timeline = dayTimeline(active, byId, stations);
+  const weekday = weekdayById(active.weekday);
+  const shops = weekday.sunday && active.stops.some((stop) => {
+    const poi = byId.get(stop.poiId);
+    return poi && closedOnSunday(poi);
+  });
+  const directions = dayDirectionsUrl(timeline.rows);
+  ui["overlay-body"].innerHTML = `
+    <div class="dossier-back">
+      <button type="button" class="back-map" data-plan-back>→ חזרה למפה</button>
+    </div>
+    <div class="plan-body">
+      <h2 id="overlay-title">תכנון לפי ימים</h2>
+      <div class="plan-tools">
+        <label class="plan-template">טען תבנית
+          <select id="plan-template">
+            <option value="">בחירה</option>
+            <option value="shop">שופינג אינטנסיבי</option>
+            <option value="classic">קלאסי + אוכל טוב</option>
+            <option value="clear">נקה יום / התחל מאפס</option>
+          </select>
+        </label>
+        <button type="button" id="plan-copy">📋 העתק תכנון לווטסאפ</button>
+      </div>
+      <div class="day-tabs" role="tablist">
+        ${state.plan.days.map((day, index) => `<button type="button" data-day-tab="${index}" aria-pressed="${index === state.plan.active ? "true" : "false"}">יום ${index + 1}</button>`).join("")}
+        ${state.plan.days.length < 6 ? `<button type="button" id="add-day">+ יום</button>` : ""}
+      </div>
+      <div class="day-meta">
+        <strong>${esc(active.title)}</strong>
+        <label>שעת יציאה
+          <select id="day-start" dir="ltr">
+            ${startChoices(active.start).map((time) => `<option value="${time}" ${time === active.start ? "selected" : ""}>${time}</option>`).join("")}
+          </select>
+        </label>
+        <label>יום בשבוע
+          <select id="day-weekday">
+            ${WEEKDAYS.map((item) => `<option value="${item.id}" ${item.id === active.weekday ? "selected" : ""}>${esc(item.label)}</option>`).join("")}
+          </select>
+        </label>
+      </div>
+      ${shops ? `<p class="sun-warn">⚠️ חנויות סגורות ביום ראשון בווינה — מומלץ להעביר שופינג ליום אחר ולהשאיר מסעדות/אטרקציות</p>` : ""}
+      <div class="day-summary">
+        <span>${timeline.rows.length} עצירות</span>
+        <span>הליכה ${latin(formatDistance(timeline.walkKm))} · ${timeline.walkMin} דק׳</span>
+        <span>${latin(`${formatClock(timeline.start)} → ${formatClock(timeline.finish)}`)}</span>
+      </div>
+      <div class="plan-actions">
+        <button type="button" id="show-route">🗺️ הצג מסלול היום על המפה</button>
+        ${directions ? `<a class="text-btn" href="${directions}" target="_blank" rel="noopener noreferrer">🧭 פתח את כל המסלול ב־${latin("Google Maps")}</a>` : ""}
+      </div>
+      <p class="fine">השעות כוללות את השהייה. בין מקום למקום נלקחת ההליכה, או המטרו אם הוא קצר יותר.</p>
+      <div class="stops">
+        ${timeline.rows.length ? timeline.rows.map((row) => stopCardHtml(row, active.stops.length)).join("") : `<p class="empty">אין עצירות ביום הזה. מוסיפים מקום למטה, או טוענים תבנית.</p>`}
+      </div>
+      <div class="add-stop">
+        <label>➕ הוסף מקום ליום
+          <input id="plan-search" type="search" placeholder="שם מקום, למשל דמל או שנברון" autocomplete="off">
+        </label>
+        <div id="plan-results"></div>
+      </div>
+    </div>`;
+  if (sheet) sheet.scrollTop = options.focus ? 0 : keep;
+  bindPlanner();
+  updatePlanButton();
+  if (options.focus) ui["overlay-body"].querySelector("[data-plan-back]")?.focus({ preventScroll: true });
+}
+
+function stopCardHtml(row, total) {
+  const { poi, stop } = row;
+  const cat = cats[poi.cat];
+  const photo = poi.photos[0];
+  const thumb = photo
+    ? `<img class="stop-thumb" src="${base}images/${photo.file}" alt="">`
+    : `<span class="stop-thumb thumb-fallback" style="--c:${cat.color}"></span>`;
+  const stays = STAYS.map((stay) => (
+    `<option value="${stay.minutes}" ${stay.minutes === stop.minutes ? "selected" : ""}>${stay.label}</option>`
+  )).join("");
+  return `${legHtml(row.leg)}
+    <article class="stop-card">
+      <b class="stop-no">${row.index + 1}</b>
+      ${thumb}
+      <div class="stop-main">
+        <strong>${esc(poi.heb)}</strong>
+        <span class="badge" style="--c:${cat.color}">${esc(cat.short)}</span>
+        <span class="stop-clock">${latin(`${formatClock(row.start)}–${formatClock(row.end)}`)}</span>
+        <label class="stay-label">כמה נשארים
+          <select data-stay="${row.index}">${stays}</select>
+        </label>
+        <input data-note="${row.index}" type="text" maxlength="80" value="${esc(stop.note)}" placeholder="הערה אישית">
+        <div class="stop-actions">
+          <button type="button" data-move="up" data-index="${row.index}" ${row.index === 0 ? "disabled" : ""}>↑</button>
+          <button type="button" data-move="down" data-index="${row.index}" ${row.index === total - 1 ? "disabled" : ""}>↓</button>
+          <button type="button" data-show-poi="${poi.id}">הצג במפה</button>
+          <button type="button" data-remove="${row.index}">✕</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+function legHtml(leg) {
+  if (!leg) return "";
+  const metro = leg.metro
+    ? `<span class="leg-metro">🚇 ~${leg.metro.minutes} דק׳ במטרו (מ־${latin(leg.metro.from.name)} ל־${latin(leg.metro.to.name)})</span>`
+    : "";
+  const far = leg.longWalk ? `<span class="leg-long">ההליכה ארוכה מדי, ואין תחנת מטרו ליד שני הקצוות.</span>` : "";
+  return `<div class="leg">
+    <span class="leg-walk">🚶 ~${leg.walkMin} דק׳ הליכה · ${latin(leg.distLabel)}</span>
+    ${metro}
+    ${far}
+    <a href="${leg.mapsUrl}" target="_blank" rel="noopener noreferrer">מסלול הליכה בגוגל מפות</a>
+  </div>`;
+}
+
+function startChoices(current) {
+  const choices = [];
+  for (let minute = 8 * 60; minute <= 12 * 60 + 30; minute += 30) choices.push(formatClock(minute));
+  if (current && !choices.includes(current)) choices.unshift(current);
+  return choices;
+}
+
+function bindPlanner() {
+  const root = ui["overlay-body"];
+  root.querySelector("[data-plan-back]").addEventListener("click", backFromPlanner);
+  root.querySelectorAll("[data-day-tab]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.plan.active = Number(button.dataset.dayTab);
+      savePlan();
+      renderPlanner();
+    });
+  });
+  root.querySelector("#add-day")?.addEventListener("click", () => {
+    if (state.plan.days.length >= 6) return;
+    const last = state.plan.days[state.plan.days.length - 1];
+    state.plan.days.push(blankDay(last.weekday));
+    state.plan.active = state.plan.days.length - 1;
+    commitPlan();
+  });
+  root.querySelector("#plan-template").addEventListener("change", (event) => {
+    const value = event.target.value;
+    event.target.value = "";
+    if (value) applyTemplate(value);
+  });
+  root.querySelector("#day-start").addEventListener("change", (event) => {
+    state.plan.days[state.plan.active].start = event.target.value.slice(0, 5);
+    commitPlan();
+  });
+  root.querySelector("#day-weekday").addEventListener("change", (event) => {
+    state.plan.days[state.plan.active].weekday = event.target.value;
+    commitPlan();
+  });
+  root.querySelector("#show-route").addEventListener("click", showDayRoute);
+  root.querySelector("#plan-copy").addEventListener("click", copyPlan);
+  root.querySelectorAll("[data-stay]").forEach((select) => {
+    select.addEventListener("change", () => {
+      const stop = state.plan.days[state.plan.active].stops[Number(select.dataset.stay)];
+      if (!stop) return;
+      stop.minutes = Number(select.value);
+      commitPlan();
+    });
+  });
+  root.querySelectorAll("[data-note]").forEach((input) => {
+    input.addEventListener("input", () => {
+      const stop = state.plan.days[state.plan.active].stops[Number(input.dataset.note)];
+      if (stop) stop.note = input.value.slice(0, 80);
+      savePlan();
+    });
+  });
+  root.querySelectorAll("[data-move]").forEach((button) => {
+    button.addEventListener("click", () => {
+      moveStop(Number(button.dataset.index), button.dataset.move === "up" ? -1 : 1);
+    });
+  });
+  root.querySelectorAll("[data-remove]").forEach((button) => {
+    button.addEventListener("click", () => {
+      state.plan.days[state.plan.active].stops.splice(Number(button.dataset.remove), 1);
+      commitPlan();
+    });
+  });
+  root.querySelectorAll("[data-show-poi]").forEach((button) => {
+    button.addEventListener("click", () => {
+      closeOverlay();
+      select(button.dataset.showPoi);
+    });
+  });
+  const search = root.querySelector("#plan-search");
+  const results = root.querySelector("#plan-results");
+  search.addEventListener("input", () => paintPlanResults(search.value));
+  results.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-add-poi]");
+    if (button) addStop(button.dataset.addPoi);
+  });
+}
+
+function paintPlanResults(query) {
+  const box = ui["overlay-body"].querySelector("#plan-results");
+  if (!box) return;
+  const q = query.trim().toLowerCase();
+  if (!q) {
+    box.innerHTML = "";
+    return;
+  }
+  const hits = pois.filter((poi) => (
+    `${poi.heb} ${poi.name} ${cats[poi.cat].heb} ${poi.address}`.toLowerCase().includes(q)
+  )).slice(0, 8);
+  box.innerHTML = hits.length
+    ? hits.map((poi) => `<button type="button" data-add-poi="${poi.id}">${esc(poi.heb)} <em>${esc(cats[poi.cat].short)}</em></button>`).join("")
+    : `<p class="fine">אין מקום בשם הזה.</p>`;
+}
+
+function addStop(poiId) {
+  const poi = byId.get(poiId);
+  if (!poi) return;
+  state.plan.days[state.plan.active].stops.push({ poiId, minutes: defaultMinutes(poi), note: "" });
+  commitPlan();
+}
+
+function moveStop(index, dir) {
+  const stops = state.plan.days[state.plan.active].stops;
+  const next = index + dir;
+  if (next < 0 || next >= stops.length) return;
+  const [item] = stops.splice(index, 1);
+  stops.splice(next, 0, item);
+  commitPlan();
+}
+
+function applyTemplate(id) {
+  if (id === "clear") state.plan.days[state.plan.active].stops = [];
+  else if (id === "shop") {
+    state.plan.days = shopTemplate();
+    state.plan.active = 0;
+    state.routeDay = null;
+  } else if (id === "classic") {
+    state.plan.days = classicTemplate();
+    state.plan.active = 0;
+    state.routeDay = null;
+  }
+  commitPlan();
+}
+
+function showDayRoute() {
+  state.routeDay = state.plan.active;
+  savePlan();
+  const mobile = window.innerWidth < 900;
+  if (mobile) {
+    closeOverlay();
+    state.selected = null;
+    dossierFor = null;
+    ui.dossier.hidden = true;
+    ui["list-view"].hidden = false;
+    ui.dock.classList.remove("is-open");
+  }
+  sync({ fitDay: true });
+}
+
+function backFromPlanner() {
+  closeOverlay();
+  backToMap();
+}
+
+async function copyPlan() {
+  const text = whatsappText(state.plan, byId, stations);
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-999px";
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+  showToast("הועתק!");
+}
+
+function showToast(text) {
+  ui.toast.textContent = text;
+  ui.toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    ui.toast.hidden = true;
+  }, 1600);
 }
 
 function loadSaved() {
