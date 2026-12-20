@@ -62,10 +62,10 @@ export const pois = [
     photos: [
       photo("hotel-exterior.jpg", "חזית מלון אדמירל עם שלט HOTEL כחול", "החזית. צילום: admiral.co.at"),
       photo("hotel-lobby.jpg", "לובי מלון אדמירל עם כורסאות כתומות", "הלובי. צילום: admiral.co.at"),
+      photo("c-37c0a70b38.jpg", "חדר במלון אדמירל עם שתי מיטות", "חדר במלון."),
       photo("c-d09a16f4de.jpg", "חזית הבניין ההיסטורי בקרל-שווייגהופר-גאסה 3", "בניין חיל המשמר לשעבר, קרל-שווייגהופר-גאסה 3. הסביבה של המלון, לא המלון עצמו."),
       photo("c-34986d69ce.jpg", "חזית נוספת של הבניין בקרל-שווייגהופר-גאסה 3", "אותו רחוב של המלון, כמה בתים הלאה. הסביבה, לא המלון."),
-      photo("c-1757bdfbb7.jpg", "שער הכניסה של הבניין בקרל-שווייגהופר-גאסה 3", "השער ברחוב של המלון. הסביבה, לא המלון."),
-      photo("c-e7b93674bb.jpg", "בניין בפינת מריהילפר ורחוב המלון", "בית המוביל ליינר בפינת מריהילפר שטראסה וקרל-שווייגהופר-גאסה. הסביבה, לא המלון.")
+      photo("c-1757bdfbb7.jpg", "שער הכניסה של הבניין בקרל-שווייגהופר-גאסה 3", "השער ברחוב של המלון. הסביבה, לא המלון.")
     ],
     walk: "זה הבסיס. שתיים עד שלוש דקות הליכה אל מריהילפר.",
     metro: "u-volkstheater",
@@ -595,11 +595,10 @@ export const pois = [
     query: "Schnitzelwirt, Neubaugasse 52, 1070 Vienna",
     site: "https://www.schnitzelwirt.co.at/",
     photos: [
+      photo("c-259e1762bd.jpg", "החזית של שניצלווירט 52 בנוייבאוגאסה בלילה", "החזית עם השלטים של שניצלווירט 52."),
+      photo("c-54b7752279.jpg", "שניצלווירט 52 מואר בלילה מהרחוב", "החזית והשלטים העגולים."),
       photo("c-86477fd64d.jpg", "שניצלווירט שמידט בנוייבאוגאסה", "בפנים."),
-      photo("c-9913ff4280.jpg", "נוייבאוגאסה ליד מספר 53", "הרחוב ליד המקום. הסביבה, לא המקום עצמו."),
-      photo("c-dc3952b8a5.jpg", "הבתים בנוייבאוגאסה 58 ו-60", "בתים ברחוב של המקום. הסביבה, לא המקום עצמו."),
-      photo("c-e2fcfda8ae.jpg", "נוייבאוגאסה ליד מספר 62", "הרחוב של המקום. הסביבה, לא המקום עצמו."),
-      photo("c-f5506f80b5.jpg", "נוייבאוגאסה ליד וסטבאנשטראסה", "הרחוב של המקום. הסביבה, לא המקום עצמו.")
+      photo("c-90b65445e0.jpg", "שולחן עם שניצלים בשניצלווירט", "ארוחת ערב במקום.")
     ],
     walk: "עשר דקות הליכה מהאדמירל.",
     metro: "u-neubaugasse",
@@ -625,11 +624,14 @@ export const pois = [
     query: "7Stern Bräu, Siebensterngasse 19, 1070 Vienna",
     site: "https://7stern.at/",
     photos: [
+      photo("c-a8a3378dbc.jpg", "החזית של זיבנשטרנברוי עם השלט מעל הכניסה", "החזית בזיבענשטרנגאסה 19."),
+      photo("c-d54026cc76.jpg", "הבניין של זיבנשטרנברוי בזיבענשטרנגאסה 19", "הבית שבו נמצאת המבשלה."),
+      photo("c-34a1315e4a.jpg", "החזית של קפה 7 שטרן עם הכוכב בחלון", "החזית והכניסה."),
+      photo("c-00a14a9e43.jpg", "הכניסה לזיבנשטרנברוי עם השלט Brauerei und Gaststätte", "הכניסה למבשלה ולמסעדה."),
+      photo("c-a52541e3c8.jpg", "לוח הבירה של 7 שטרן", "לוח הבירה בפנים, עם פראגער דונקלס."),
       photo("c-34f92a3b95.jpg", "פנים קפה 7 שטרן", "בפנים."),
       photo("c-0a72c1a7ca.jpg", "שלט 7 שטרן", "השלט בכניסה."),
-      photo("c-2d65bbbfd8.jpg", "הבית בזיבענשטרנגאסה 17", "זיבענשטרנגאסה 17, צמוד למקום. הסביבה, לא המקום עצמו."),
-      photo("c-a6ee11c512.jpg", "הבית בזיבענשטרנגאסה 16a", "זיבענשטרנגאסה 16a, ליד המקום. הסביבה, לא המקום עצמו."),
-      photo("c-24d83c4255.jpg", "זיבענשטרנגאסה ליד מספר 25", "הרחוב של המקום. הסביבה, לא המקום עצמו.")
+      photo("c-0486283711.jpg", "כוס בירה על השולחן בקפה 7 שטרן", "בירה בפנים.")
     ],
     walk: "חמש דקות הליכה מהאדמירל.",
     metro: "u-neubaugasse",
@@ -1630,4 +1632,27 @@ export const credits = [
   { file: "c-9c98809b06.jpg", text: "Wien I Schwarzenbergstraße 1–3 13.09.20 JM — Johannes Maximilian, CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:Wien_I_Schwarzenbergstra%C3%9Fe_1%E2%80%933_13.09.20_JM.jpg" },
   { file: "c-1768bdc27d.jpg", text: "Wien 01 Schwarzenbergstraße a — Gugerell, CC0", href: "https://commons.wikimedia.org/wiki/File:Wien_01_Schwarzenbergstra%C3%9Fe_a.jpg" },
   { file: "c-99b659a14d.jpg", text: "Wien 07 Weghuberpark b — Gugerell, CC0", href: "https://commons.wikimedia.org/wiki/File:Wien_07_Weghuberpark_b.jpg" },
+  { file: "c-a8a3378dbc.jpg", text: "Siebensternbraeu — Attila Malarik, CC BY-SA 2.0", href: "https://commons.wikimedia.org/wiki/File:Siebensternbraeu.jpg" },
+  { file: "c-d54026cc76.jpg", text: "Siebensterngasse 19 — Funke, CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:Siebensterngasse_19.png" },
+  { file: "c-c909f6b506.jpg", text: "Laudongasse 13 I — Funke, CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:Laudongasse_13_I.jpg" },
+  { file: "c-af7ad9dc17.jpg", text: "Laudongasse 13 II — Funke, CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:Laudongasse_13_II.jpg" },
+  { file: "c-34a1315e4a.jpg", text: "Café 7stern — dianaconnolly101, CC BY 2.0", href: "https://commons.wikimedia.org/wiki/File:Caf%C3%A9_7stern.jpg" },
+  { file: "c-0486283711.jpg", text: "Café 7stern Interior — dianaconnolly101, CC BY 2.0", href: "https://commons.wikimedia.org/wiki/File:Caf%C3%A9_7stern_Interior.jpg" },
+  { file: "c-598c856537.jpg", text: "Lindengasse 7 — Ricardalovesmonuments, CC BY-SA 3.0", href: "https://commons.wikimedia.org/wiki/File:Lindengasse_7.jpg" },
+  { file: "c-0d99a7dddf.jpg", text: "Montage with reflections of Flanagans Irish Pub (Vienna, Austria) 02 — Jules Verne Times Two, CC BY-SA 4.0", href: "https://commons.wikimedia.org/wiki/File:Montage_with_reflections_of_Flanagans_Irish_Pub_(Vienna,_Austria)_02.jpg" },
+  { file: "c-d166a02f87.jpg", text: "Wien Lindengasse 1 — Knatok80, CC0", href: "https://commons.wikimedia.org/wiki/File:Wien_Lindengasse_1.jpg" },
+  { file: "c-aacf6c972b.jpg", text: "Gumpendorfer Straße 98, Vienna — Thomas Ledl, CC BY 4.0", href: "https://commons.wikimedia.org/wiki/File:Gumpendorfer_Stra%C3%9Fe_98,_Vienna.jpg" },
+  { file: "c-37c0a70b38.jpg", text: "Room at Hotel Admiral in Vienna — Puggles, CC BY 2.0", href: "https://www.flickr.com/photos/74949169@N00/3760095040" },
+  { file: "c-259e1762bd.jpg", text: "2013-10-31 11-03 Wien 224 Neubaugasse, Schnitzelwirt — Allie_Caulfield, CC BY 2.0", href: "https://www.flickr.com/photos/28577026@N02/14030964356" },
+  { file: "c-54b7752279.jpg", text: "Schnitzelwirt — PaulLamere, CC BY 2.0", href: "https://www.flickr.com/photos/92171800@N00/1426167293" },
+  { file: "c-90b65445e0.jpg", text: "At the Schnitzelwirt - taking pictures of food — PaulLamere, CC BY 2.0", href: "https://www.flickr.com/photos/92171800@N00/1426167329" },
+  { file: "c-a52541e3c8.jpg", text: "Siebenstern Brewpub in Vienna-5 — Ethan Prater, CC BY 2.0", href: "https://www.flickr.com/photos/21729155@N00/3808954306" },
+  { file: "c-00a14a9e43.jpg", text: "Siebenstern Brewpub in Vienna — Ethan Prater, CC BY 2.0", href: "https://www.flickr.com/photos/21729155@N00/3808137971" },
+  { file: "c-28b2e59317.jpg", text: "Pöschl — illustir, CC BY 2.0", href: "https://www.flickr.com/photos/12505664@N00/18739802438" },
+  { file: "c-83b10b535f.jpg", text: "Pöschl — illustir, CC BY 2.0", href: "https://www.flickr.com/photos/12505664@N00/18927448025" },
+  { file: "c-bba40d611a.jpg", text: "20181201_Pizzeria_005 — Tauralbus, CC BY 2.0", href: "https://www.flickr.com/photos/25507134@N00/45579688174" },
+  { file: "c-2ce56f67a9.jpg", text: "20181201_Pizzeria_004 — Tauralbus, CC BY 2.0", href: "https://www.flickr.com/photos/25507134@N00/44486213360" },
+  { file: "c-1ccad74ca2.jpg", text: "20181201_Pizzeria_001 — Tauralbus, CC BY 2.0", href: "https://www.flickr.com/photos/25507134@N00/45390433635" },
+  { file: "c-60eafaaa8e.jpg", text: "tian-bistro-wien — marcpentermann, CC BY-SA 2.0", href: "https://www.flickr.com/photos/164819024@N08/46507475075" },
+  { file: "c-ab6875c103.jpg", text: "Jerusalem Teller — kadluba, CC BY-SA 2.0", href: "https://www.flickr.com/photos/38235150@N00/14242367420" },
 ];
