@@ -579,6 +579,7 @@ function renderDossier(poi) {
     });
   });
   bindDayPicks();
+  bindGallery(poi);
   ui.dossier.scrollTop = 0;
   ui.dossier.querySelector("[data-back]").focus({ preventScroll: true });
 }
@@ -622,12 +623,157 @@ function photosHtml(poi) {
     const cat = cats[poi.cat];
     return `<div class="fallback" style="--c:${cat.color}"><span>${esc(cats[poi.cat].short)}</span><strong>${esc(poi.heb)}</strong></div>`;
   }
-  return `<div class="shots">${poi.photos.map((item) => `
-    <figure>
-      <img src="${base}images/${item.file}" alt="${esc(item.alt)}" width="1280" height="853">
-      ${item.note ? `<figcaption>${esc(item.note)}</figcaption>` : ""}
-    </figure>`).join("")}</div>`;
+  const n = poi.photos.length;
+  return `<div class="gallery" data-gallery>
+    <div class="gallery-track" tabindex="0" aria-label="תמונות של ${esc(poi.heb)}">${poi.photos.map((item, i) => `
+      <figure class="gallery-slide">
+        <button type="button" class="gallery-open" data-lb="${i}" aria-label="הגדלת תמונה ${i + 1} מתוך ${n}">
+          <img src="${base}images/${item.file}" alt="${esc(item.alt)}" loading="${i === 0 ? "eager" : "lazy"}" decoding="async">
+        </button>
+        ${item.note ? `<figcaption>${esc(item.note)}</figcaption>` : ""}
+      </figure>`).join("")}</div>
+    ${n > 1 ? `<div class="gallery-bar">
+      <button type="button" class="gallery-arrow" data-gal="1" aria-label="התמונה הקודמת">›</button>
+      <span class="gallery-count" dir="ltr" aria-live="polite">1/${n}</span>
+      <button type="button" class="gallery-arrow" data-gal="-1" aria-label="התמונה הבאה">‹</button>
+      <div class="gallery-thumbs">${poi.photos.map((item, i) => `
+        <button type="button" class="gallery-thumb${i === 0 ? " is-active" : ""}" data-thumb="${i}" aria-label="תמונה ${i + 1}">
+          <img src="${base}images/${item.file}" alt="" loading="lazy" decoding="async">
+        </button>`).join("")}</div>
+    </div>` : ""}
+  </div>`;
 }
+
+let galleryPoi = null;
+let galleryIndex = 0;
+let lbOpener = null;
+
+function gallerySlides(gallery) {
+  return [...gallery.querySelectorAll(".gallery-slide")];
+}
+
+function galleryCurrent(gallery) {
+  const track = gallery.querySelector(".gallery-track");
+  const mid = track.getBoundingClientRect().left + track.clientWidth / 2;
+  let best = 0;
+  let bestDist = Infinity;
+  gallerySlides(gallery).forEach((slide, i) => {
+    const r = slide.getBoundingClientRect();
+    const d = Math.abs(r.left + r.width / 2 - mid);
+    if (d < bestDist) { bestDist = d; best = i; }
+  });
+  return best;
+}
+
+function galleryGo(gallery, index, smooth = true) {
+  const slides = gallerySlides(gallery);
+  if (!slides.length) return;
+  const i = Math.max(0, Math.min(slides.length - 1, index));
+  slides[i].scrollIntoView({ behavior: smooth ? "smooth" : "auto", inline: "center", block: "nearest" });
+  galleryPaint(gallery, i);
+}
+
+function galleryPaint(gallery, i) {
+  const n = gallerySlides(gallery).length;
+  const count = gallery.querySelector(".gallery-count");
+  if (count) count.textContent = (i + 1) + "/" + n;
+  gallery.querySelectorAll("[data-thumb]").forEach((b) => b.classList.toggle("is-active", Number(b.dataset.thumb) === i));
+  const active = gallery.querySelector(".gallery-thumb.is-active");
+  if (active) active.scrollIntoView({ inline: "nearest", block: "nearest" });
+}
+
+function bindGallery(poi) {
+  galleryPoi = poi;
+  const gallery = ui.dossier.querySelector("[data-gallery]");
+  if (!gallery) return;
+  const track = gallery.querySelector(".gallery-track");
+  let ticking = false;
+  track.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; galleryPaint(gallery, galleryCurrent(gallery)); });
+  }, { passive: true });
+  gallery.addEventListener("click", (event) => {
+    const arrow = event.target.closest("[data-gal]");
+    if (arrow) { galleryGo(gallery, galleryCurrent(gallery) + Number(arrow.dataset.gal)); return; }
+    const thumb = event.target.closest("[data-thumb]");
+    if (thumb) { galleryGo(gallery, Number(thumb.dataset.thumb)); return; }
+    const open = event.target.closest("[data-lb]");
+    if (open) openLightbox(poi, Number(open.dataset.lb), open);
+  });
+}
+
+function openLightbox(poi, index, opener) {
+  lbOpener = opener || null;
+  galleryIndex = index;
+  lb.hidden = false;
+  document.body.classList.add("lb-open");
+  paintLightbox();
+  uiLb.close.focus({ preventScroll: true });
+}
+
+function closeLightbox() {
+  if (lb.hidden) return;
+  lb.hidden = true;
+  document.body.classList.remove("lb-open");
+  const gallery = ui.dossier.querySelector("[data-gallery]");
+  if (gallery) galleryGo(gallery, galleryIndex, false);
+  if (lbOpener && document.contains(lbOpener)) lbOpener.focus({ preventScroll: true });
+}
+
+function paintLightbox() {
+  if (!galleryPoi) return;
+  const photos = galleryPoi.photos;
+  const item = photos[galleryIndex];
+  if (!item) return;
+  uiLb.img.src = base + "images/" + item.file;
+  uiLb.img.alt = item.alt || "";
+  uiLb.caption.textContent = item.note || "";
+  uiLb.count.textContent = (galleryIndex + 1) + "/" + photos.length;
+  const many = photos.length > 1;
+  uiLb.prev.hidden = !many;
+  uiLb.next.hidden = !many;
+  [-1, 1].forEach((d) => {
+    const nx = photos[(galleryIndex + d + photos.length) % photos.length];
+    if (nx) { const pre = new Image(); pre.src = base + "images/" + nx.file; }
+  });
+}
+
+function stepLightbox(delta) {
+  if (!galleryPoi || lb.hidden) return;
+  const n = galleryPoi.photos.length;
+  galleryIndex = (galleryIndex + delta + n) % n;
+  paintLightbox();
+}
+
+const lb = document.getElementById("lightbox");
+const uiLb = {
+  img: document.getElementById("lb-img"),
+  caption: document.getElementById("lb-caption"),
+  count: document.getElementById("lb-count"),
+  close: document.getElementById("lb-close"),
+  prev: document.getElementById("lb-prev"),
+  next: document.getElementById("lb-next"),
+};
+uiLb.close.addEventListener("click", closeLightbox);
+uiLb.prev.addEventListener("click", () => stepLightbox(-1));
+uiLb.next.addEventListener("click", () => stepLightbox(1));
+lb.addEventListener("click", (event) => { if (event.target === lb || event.target.classList.contains("lb-stage")) closeLightbox(); });
+let lbTouchX = null;
+lb.addEventListener("touchstart", (event) => { lbTouchX = event.changedTouches[0].clientX; }, { passive: true });
+lb.addEventListener("touchend", (event) => {
+  if (lbTouchX === null) return;
+  const dx = event.changedTouches[0].clientX - lbTouchX;
+  lbTouchX = null;
+  if (Math.abs(dx) < 40) return;
+  stepLightbox(dx > 0 ? 1 : -1);
+}, { passive: true });
+document.addEventListener("keydown", (event) => {
+  if (lb.hidden) return;
+  if (event.key === "Escape") { event.stopImmediatePropagation(); closeLightbox(); }
+  else if (event.key === "ArrowLeft") stepLightbox(1);
+  else if (event.key === "ArrowRight") stepLightbox(-1);
+}, true);
 
 function lineBadges(poi) {
   if (!poi.lines) return "";
@@ -827,7 +973,7 @@ function budgetHtml(input) {
 function creditsHtml() {
   return `
     <h2 id="overlay-title">קרדיט לתמונות</h2>
-    <p class="lead">15 תמונות שמורות באתר. תמונות המלון מהגלריה הציבורית שלו. השאר מוויקימדיה.</p>
+    <p class="lead">התמונות שמורות באתר. תמונות מלון אדמירל מהגלריה הציבורית שלו. השאר מוויקימדיה קומונס, עם שם הצלם והרישיון.</p>
     <ul class="credits">${credits.map((item) => `<li>
       <img src="${base}images/${item.file}" alt="" width="320" height="200">
       <a href="${esc(item.href)}" target="_blank" rel="noopener noreferrer">${esc(item.text)}</a>

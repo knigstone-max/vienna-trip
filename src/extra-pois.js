@@ -1,3 +1,5 @@
+const photo = (file, alt, note) => ({ file, alt, note });
+
 export const extraPois = [
   {
     id: "hours25",
@@ -10,7 +12,14 @@ export const extraPois = [
     lng: 16.3546297,
     query: "25hours Hotel at MuseumsQuartier, Lerchenfelder Straße 1-3, 1070 Vienna",
     site: "https://25hours-hotels.com/vienna/at-museumsquartier/",
-    photos: [],
+    photos: [
+      photo("c-086942e694.jpg", "השלט We are all mad here במלון 25hours", "השלט של המלון."),
+      photo("c-d283728d95.jpg", "השלט של 25hours", "השלט של המלון."),
+      photo("c-b52620bd9d.jpg", "ארוחת הבוקר במלון 25hours", "ארוחת הבוקר."),
+      photo("c-dc171c712b.jpg", "מכונת המכירה במלון 25hours", "בתוך המלון."),
+      photo("c-f9515250ae.jpg", "שלט השירותים במלון 25hours", "בתוך המלון."),
+      photo("c-16ff3ff961.jpg", "מתקן האופניים לפני מלון 25hours", "מתקן האופניים לפני המלון.")
+    ],
     walk: "עשר דקות הליכה מהאדמירל, קרוב יותר לפולקסטאטר.",
     toMariahilfer: "עשר דקות ברגל",
     metro: "u-volkstheater",
@@ -38,7 +47,12 @@ export const extraPois = [
     lng: 16.3398666,
     query: "Hotel Kaffeemühle, Kaiserstraße 45, 1070 Vienna",
     site: "https://hotelkaffeemuehle.at/en/",
-    photos: [],
+    photos: [
+      photo("c-f90f1186e1.jpg", "קייזרשטראסה ליד מספר 1", "הרחוב של המלון. הסביבה, לא המלון עצמו."),
+      photo("c-58fab95187.jpg", "קייזרשטראסה לכיוון דרום", "הרחוב של המלון. הסביבה."),
+      photo("c-c72ea996bb.jpg", "הבית בקייזרשטראסה 39", "בית ברחוב של המלון. הסביבה."),
+      photo("c-4e2674ec44.jpg", "קייזרשטראסה בפינת וסטבאנשטראסה", "הרחוב. הסביבה.")
+    ],
     walk: "רבע שעה הליכה למריהילפר, או מטרו מווסטבאנהוף.",
     toMariahilfer: "רבע שעה ברגל",
     metro: "u-westbahnhof",
@@ -66,7 +80,12 @@ export const extraPois = [
     lng: 16.3679838,
     query: "Motel One Wien-Staatsoper, Elisabethstraße 5, 1010 Vienna",
     site: "https://www.motel-one.com/en/hotels/vienna/",
-    photos: [],
+    photos: [
+      photo("c-2046d9b2f1.jpg", "פאלה והלי באליזבתשטראסה 5", "פאלה והלי, הבניין של מוטל וואן שטאטסופר."),
+      photo("c-e7b79ba715.jpg", "פאלה והלי", "הבניין של המלון."),
+      photo("c-eccddb879f.jpg", "שער המרפסת של פאלה והלי", "פרט בחזית הבניין של המלון."),
+      photo("c-023ed2104b.jpg", "פרט בחזית פאלה והלי", "פרט בחזית הבניין של המלון.")
+    ],
     walk: "רבע שעה ברגל למריהילפר, או מטרו מקרלספלאץ.",
     toMariahilfer: "רבע שעה ברגל, או מטרו קצר",
     metro: "u-karlsplatz",
@@ -94,7 +113,14 @@ export const extraPois = [
     lng: 16.3697886,
     query: "Hotel Sacher, Philharmonikerstraße 4, 1010 Vienna",
     site: "https://www.sacher.com/",
-    photos: [],
+    photos: [
+      photo("c-b07de6f8ff.jpg", "מלון זאכר", "המלון."),
+      photo("c-d480ca037f.jpg", "מלון זאכר מזווית נוספת", "המלון."),
+      photo("c-f3263b93c5.jpg", "הטרקלין של מלון זאכר", "הטרקלין."),
+      photo("c-7b744df162.jpg", "הכניסה הראשית של מלון זאכר", "הכניסה."),
+      photo("c-09f0b8428a.jpg", "הקפה של מלון זאכר", "הקפה של המלון."),
+      photo("c-91af4e0d4f.jpg", "מלון זאכר ב-2009", "החזית.")
+    ],
     walk: "עשרים דקות ברגל למריהילפר, או מטרו מקרלספלאץ.",
     toMariahilfer: "עשרים דקות ברגל",
     metro: "u-karlsplatz",
@@ -122,7 +148,12 @@ export const extraPois = [
     lng: 16.3542132,
     query: "NH Wien City, Lindengasse 9, 1070 Vienna",
     site: "https://www.nh-hotels.com/en/hotel/nh-wien-city",
-    photos: [],
+    photos: [
+      photo("c-e8f14f028a.jpg", "הבניין בלינדנגאסה 9", "לינדנגאסה 9, הכניסה של המלון. הבניין עצמו."),
+      photo("c-6dd67364d8.jpg", "פרט בבניין לינדנגאסה 9", "פרט בבניין של כניסת המלון."),
+      photo("c-010b3560ab.jpg", "מריהילפר שטראסה בלילה", "מריהילפר שטראסה, הצד השני של המלון. הסביבה."),
+      photo("c-96a9881e8b.jpg", "מריהילפר שטראסה 47", "בניין במריהילפר שטראסה, ליד המלון. הסביבה.")
+    ],
     walk: "הכניסה מלינדנגאסה, דקה ממריהילפר.",
     toMariahilfer: "דקה ברגל",
     metro: "u-neubaugasse",
@@ -149,7 +180,14 @@ export const extraPois = [
     lat: 48.2067084,
     lng: 16.3738873,
     query: "Gasthaus Pöschl, Weihburggasse 17, 1010 Vienna",
-    photos: [],
+    photos: [
+      photo("c-835797951d.jpg", "ויבורגגאסה", "הרחוב של המסעדה. הסביבה, לא המסעדה עצמה."),
+      photo("c-d664239000.jpg", "הבית בויבורגגאסה 13-15", "מול המסעדה, ויבורגגאסה 13-15. הסביבה."),
+      photo("c-5b1e592e9b.jpg", "הבית בויבורגגאסה 16", "ויבורגגאסה 16, ליד המסעדה. הסביבה."),
+      photo("c-6c2a849f83.jpg", "הבית בויבורגגאסה 21", "ויבורגגאסה 21. הסביבה."),
+      photo("c-98ea63f0e7.jpg", "ויבורגגאסה ליד קובורג-באסטיי", "הרחוב. הסביבה."),
+      photo("c-ccadbd814a.jpg", "ויבורגגאסה, החלק המערבי", "הרחוב. הסביבה.")
+    ],
     walk: "ליד קרלספלאץ. מהאדמירל מטרו, לא הליכה.",
     metro: "u-karlsplatz",
     priceMin: 18,
@@ -173,7 +211,14 @@ export const extraPois = [
     lat: 48.2099948,
     lng: 16.3683168,
     query: "Zum Schwarzen Kameel, Bognergasse 5, 1010 Vienna",
-    photos: [],
+    photos: [
+      photo("c-67ee359dc9.jpg", "פנים צום שוורצן קמל", "בפנים."),
+      photo("c-d827231cea.jpg", "פנים צום שוורצן קמל", "בפנים."),
+      photo("c-4b7ab89f17.jpg", "צום שוורצן קמל מבחוץ", "החזית."),
+      photo("c-0713dac26e.jpg", "צום שוורצן קמל", "החזית."),
+      photo("c-53f8116703.jpg", "צום שוורצן קמל", "המקום."),
+      photo("c-ae5c59e623.jpg", "שלט צום שוורצן קמל בבוגנרגאסה", "השלט.")
+    ],
     walk: "על בוגנרגאסה, דקה מגראבן. מהאדמירל זו נסיעה.",
     metro: "u-stephansplatz",
     priceMin: 18,
@@ -198,7 +243,14 @@ export const extraPois = [
     lng: 16.3772648,
     query: "Griechenbeisl, Fleischmarkt 11, 1010 Vienna",
     site: "https://www.griechenbeisl.at/",
-    photos: [],
+    photos: [
+      photo("c-87dbe86d82.jpg", "גריכנבייזל בגריכנגאסה", "המסעדה."),
+      photo("c-89d615f963.jpg", "גריכנבייזל", "המסעדה."),
+      photo("c-6b1de80c04.jpg", "מגדל המגורים של גריכנבייזל", "הבניין."),
+      photo("c-8b4b7b004a.jpg", "גריכנבייזל", "המסעדה."),
+      photo("c-d561c0fe4b.jpg", "גריכנגאסה ליד המסעדה", "הסמטה ליד המסעדה. הסביבה."),
+      photo("c-9c378a84cd.jpg", "מסעדת גריכנבייזל", "המסעדה.")
+    ],
     walk: "מזרחית לשטפנספלאץ. מהאדמירל מטרו עד שטפנספלאץ ואז הליכה.",
     metro: "u-stephansplatz",
     priceMin: 22,
@@ -223,7 +275,14 @@ export const extraPois = [
     lng: 16.3786749,
     query: "Plachutta, Wollzeile 38, 1010 Vienna",
     site: "https://www.plachutta.at/",
-    photos: [],
+    photos: [
+      photo("c-40f253ad70.jpg", "פלאחוטה בוולציילה", "המסעדה."),
+      photo("c-f00b62893a.jpg", "מסעדת פלאחוטה", "המסעדה."),
+      photo("c-892732ccc2.jpg", "פלאחוטה, וולציילה 38", "החזית."),
+      photo("c-bb92218475.jpg", "מסעדת פלאחוטה בווינה", "המסעדה."),
+      photo("c-2647b2a67d.jpg", "טאפלשפיץ בפלאחוטה", "המנה של המקום."),
+      photo("c-bf90dd72b8.jpg", "פלאחוטה מבפנים", "בפנים.")
+    ],
     walk: "על וולצילה, רחוק יותר מפיגלמילר לכיוון מזרח.",
     metro: "u-stephansplatz",
     priceMin: 36,
@@ -248,7 +307,13 @@ export const extraPois = [
     lng: 16.3749963,
     query: "Ribs of Vienna, Weihburggasse 22, 1010 Vienna",
     site: "https://www.ribsofvienna.at/",
-    photos: [],
+    photos: [
+      photo("c-835797951d.jpg", "ויבורגגאסה", "הרחוב של המסעדה. הסביבה, לא המסעדה עצמה."),
+      photo("c-6c2a849f83.jpg", "הבית בויבורגגאסה 21", "ליד המסעדה. הסביבה."),
+      photo("c-efafd96b3e.jpg", "הבית בויבורגגאסה 18-20", "מול המסעדה. הסביבה."),
+      photo("c-509d4f606b.jpg", "הבית בפינת ויבורגגאסה 23", "בהמשך הרחוב. הסביבה."),
+      photo("c-ccadbd814a.jpg", "ויבורגגאסה, החלק המערבי", "הרחוב. הסביבה.")
+    ],
     walk: "בין שטפנספלאץ לכיכר של שטראוס. מהאדמירל מטרו.",
     metro: "u-stephansplatz",
     priceMin: 22,
@@ -272,7 +337,13 @@ export const extraPois = [
     lat: 48.2118273,
     lng: 16.3487851,
     query: "Beef & Glory, Florianigasse 35, 1080 Vienna",
-    photos: [],
+    photos: [
+      photo("c-179f466c17.jpg", "פלוריאינגאסה ליד קוכגאסה", "הרחוב של המסעדה. הסביבה, לא המסעדה עצמה."),
+      photo("c-817a95f0e7.jpg", "פלוריאינגאסה ליד פורמנגאסה", "הרחוב. הסביבה."),
+      photo("c-88a8ad418a.jpg", "פלוריאינגאסה 37", "בית צמוד למסעדה. הסביבה."),
+      photo("c-4a83fa5eb7.jpg", "פלוריאינגאסה 29", "בית ברחוב. הסביבה."),
+      photo("c-126507af8e.jpg", "פלוריאינגאסה 38", "בית ברחוב. הסביבה.")
+    ],
     walk: "בערך עשרים דקות הליכה מהאדמירל, או מטרו עד רטהאוס ואז רחוב.",
     metro: "u-rathaus",
     priceMin: 16,
@@ -296,7 +367,12 @@ export const extraPois = [
     lat: 48.2074069,
     lng: 16.339324,
     query: "Flatschers, Kaiserstraße 113-115, 1070 Vienna",
-    photos: [],
+    photos: [
+      photo("c-105529a904.jpg", "קייזרשטראסה 121", "בית ברחוב של המסעדה. הסביבה, לא המסעדה עצמה."),
+      photo("c-58fab95187.jpg", "קייזרשטראסה לכיוון דרום", "הרחוב. הסביבה."),
+      photo("c-41e51d36e4.jpg", "קייזרשטראסה 117", "בית ברחוב, ליד המסעדה. הסביבה."),
+      photo("c-cfcfdc493a.jpg", "פארק יוזף שטראוס", "הפארק ליד המסעדה. הסביבה.")
+    ],
     walk: "על קייזרשטראסה, צפונית לווסטבאנהוף. רבע שעה ויותר ממריהילפר.",
     metro: "u-westbahnhof",
     priceMin: 16,
@@ -320,7 +396,13 @@ export const extraPois = [
     lat: 48.2071352,
     lng: 16.3720613,
     query: "Rinderwahn, Weihburggasse 3, 1010 Vienna",
-    photos: [],
+    photos: [
+      photo("c-835797951d.jpg", "ויבורגגאסה", "הרחוב של המסעדה. הסביבה, לא המסעדה עצמה."),
+      photo("c-e9172e8c7c.jpg", "ויבורגגאסה בפינת ראוהנשטיינגאסה", "תחילת הרחוב, ליד המסעדה. הסביבה."),
+      photo("c-fe0998f980.jpg", "הבית בויבורגגאסה 8", "ליד המסעדה. הסביבה."),
+      photo("c-9692e937b8.jpg", "הבית בויבורגגאסה 5", "ליד המסעדה. הסביבה."),
+      photo("c-ccadbd814a.jpg", "ויבורגגאסה, החלק המערבי", "הרחוב. הסביבה.")
+    ],
     walk: "קרוב לקרנטנר ולאופרה. מהאדמירל מטרו עד קרלספלאץ.",
     metro: "u-karlsplatz",
     priceMin: 16,
@@ -345,7 +427,12 @@ export const extraPois = [
     lng: 16.3475157,
     query: "Disco Volante, Gumpendorfer Straße 98, 1060 Vienna",
     site: "https://www.disco-volante.at/",
-    photos: [],
+    photos: [
+      photo("c-0fa4db44f4.jpg", "השער של גומפנדורפר שטראסה 94", "גומפנדורפר שטראסה 94, ליד המסעדה. הסביבה, לא המסעדה עצמה."),
+      photo("c-1caa339b18.jpg", "פסיפס בגומפנדורפר שטראסה 102", "גומפנדורפר שטראסה 102, ליד המסעדה. הסביבה."),
+      photo("c-22f194a528.jpg", "גומפנדורפר שטראסה", "הרחוב. הסביבה."),
+      photo("c-e73f0316d8.jpg", "גומפנדורפר הוף, גומפנדורפר שטראסה 106", "גומפנדורפר שטראסה 106. הסביבה.")
+    ],
     walk: "על גומפנדורפר, דרומית למריהילפר. בערך עשרים דקות הליכה מהאדמירל, או מטרו לציגלרגאסה.",
     metro: "u-zieglergasse",
     priceMin: 14,
@@ -369,7 +456,12 @@ export const extraPois = [
     lat: 48.2132348,
     lng: 16.3512617,
     query: "Via Toledo Enopizzeria, Laudongasse 13, 1080 Vienna",
-    photos: [],
+    photos: [
+      photo("c-d626344d8b.jpg", "קוכגאסה 15, פינת לאודונגאסה", "פינת הרחוב של המסעדה. הסביבה, לא המסעדה עצמה."),
+      photo("c-bfeab28b61.jpg", "פאלה שנבורן", "פאלה שנבורן, ליד המסעדה. הסביבה."),
+      photo("c-2fcbc11f5b.jpg", "פאלה שנבורן מצד הגן", "ליד המסעדה. הסביבה."),
+      photo("c-d084fbcb33.jpg", "פארק שנבורן", "הפארק ליד המסעדה. הסביבה.")
+    ],
     walk: "ביוזפשטט. מהאדמירל מטרו עד רטהאוס או שוטנטור, ואז הליכה.",
     metro: "u-rathaus",
     priceMin: 15,
@@ -393,7 +485,12 @@ export const extraPois = [
     lat: 48.2070974,
     lng: 16.3683986,
     query: "L'Osteria, Bräunerstraße 11, 1010 Vienna",
-    photos: [],
+    photos: [
+      photo("c-e594898adb.jpg", "ברוינרשטראסה", "הרחוב של המסעדה. הסביבה, לא המסעדה עצמה."),
+      photo("c-edab269485.jpg", "פאלה ולטרסקירכן, ברוינרשטראסה 7", "בית ברחוב, ליד המסעדה. הסביבה."),
+      photo("c-0f68413811.jpg", "מיכאלארקירכה מאחור", "הכנסייה ליד הרחוב. הסביבה."),
+      photo("c-ef4967f7f8.jpg", "מיכאלארקירכה", "הכנסייה ליד הרחוב. הסביבה.")
+    ],
     walk: "דקה מהופבורג. מהאדמירל מטרו עד קרלספלאץ או שטפנספלאץ.",
     metro: "u-stephansplatz",
     priceMin: 14,
@@ -417,7 +514,13 @@ export const extraPois = [
     lat: 48.2186249,
     lng: 16.3888532,
     query: "Pizzeria Riva, Heinestraße 36, 1020 Vienna",
-    photos: [],
+    photos: [
+      photo("c-357227ae07.jpg", "הבית בהיינשטראסה 36", "הבית שבו נמצאת הפיצרייה, היינשטראסה 36."),
+      photo("c-72d8153011.jpg", "היינשטראסה ליד טאבורשטראסה", "הרחוב של המסעדה. הסביבה."),
+      photo("c-671a517d29.jpg", "היינשטראסה ליד פראיינסגאסה", "הרחוב. הסביבה."),
+      photo("c-5226255baf.jpg", "היינשטראסה", "הרחוב. הסביבה."),
+      photo("c-98e317b8eb.jpg", "הבית בהיינשטראסה 32", "בית ברחוב, ליד המסעדה. הסביבה.")
+    ],
     walk: "לא הליכה מהמלון. נוסעים לפרטר ואוכלים שם.",
     metro: null,
     metroNote: "התחנה הקרובה על הקו האדום היא פרטרשטרן, והיא לא ברשימה. ריזנראד נמצא ליד.",
@@ -442,7 +545,12 @@ export const extraPois = [
     lat: 48.1989311,
     lng: 16.3449801,
     query: "Il Mare, Zieglergasse 15, 1070 Vienna",
-    photos: [],
+    photos: [
+      photo("c-dfb2657168.jpg", "ציגלרגאסה 17", "הבית הצמוד, ציגלרגאסה 17. הסביבה, לא המסעדה עצמה."),
+      photo("c-10e8efdb63.jpg", "ציגלרגאסה 32", "בית ברחוב. הסביבה."),
+      photo("c-28918a0217.jpg", "ציגלרגאסה 33", "בית ברחוב. הסביבה."),
+      photo("c-1c61fcbe72.jpg", "ארון הספרים הפתוח בציגלרגאסה", "פינת ציגלרגאסה ווסטבאנשטראסה. הסביבה.")
+    ],
     walk: "על ציגלרגאסה, כמה דקות ממריהילפר.",
     metro: "u-zieglergasse",
     priceMin: 16,
@@ -467,7 +575,14 @@ export const extraPois = [
     lng: 16.367211,
     query: "Demel, Kohlmarkt 14, 1010 Vienna",
     site: "https://www.demel.com/",
-    photos: [],
+    photos: [
+      photo("c-3b59053005.jpg", "קפה דמל", "הקפה."),
+      photo("c-c7b0fa97c1.jpg", "פנים קפה דמל", "בפנים."),
+      photo("c-ed3809327f.jpg", "פנים קפה דמל", "בפנים."),
+      photo("c-501a3d0f58.jpg", "קפה דמל מבפנים", "בפנים."),
+      photo("c-74f341cdb8.jpg", "חזית קפה דמל", "החזית."),
+      photo("c-9f92dd939a.jpg", "קפה דמל", "הקפה.")
+    ],
     walk: "על קולמרקט, בין גראבן להופבורג.",
     metro: "u-stephansplatz",
     priceMin: 12,
@@ -492,7 +607,14 @@ export const extraPois = [
     lng: 16.3698053,
     query: "Café Hawelka, Dorotheergasse 6, 1010 Vienna",
     site: "https://hawelka.at/",
-    photos: [],
+    photos: [
+      photo("c-4669cfeee4.jpg", "קפה הוולקה", "הקפה."),
+      photo("c-0e49833682.jpg", "קפה הוולקה", "הקפה."),
+      photo("c-6e82cbe2e7.jpg", "קפה הוולקה בבוקר", "הקפה."),
+      photo("c-ba03518cb9.jpg", "פנים קפה הוולקה", "בפנים."),
+      photo("c-0c8282e497.jpg", "חזית קפה הוולקה", "החזית."),
+      photo("c-91023c8c28.jpg", "מבט אל תוך קפה הוולקה", "בפנים.")
+    ],
     walk: "סמטה בין גראבן לקרנטנר. מהאדמירל מטרו.",
     metro: "u-stephansplatz",
     priceMin: 8,
@@ -516,7 +638,12 @@ export const extraPois = [
     lat: 48.1976603,
     lng: 16.365035,
     query: "Vollpension, Schleifmühlgasse 16, 1040 Vienna",
-    photos: [],
+    photos: [
+      photo("c-4f3150587f.jpg", "פולפנסיון, בית הקפה של הסבתות", "בפנים."),
+      photo("c-d607684e28.jpg", "הצוות בפולפנסיון", "בפנים."),
+      photo("c-a8c68bc7f1.jpg", "הגשת עוגה בפולפנסיון", "בפנים."),
+      photo("c-0fbd8cb5fe.jpg", "אורחים בפולפנסיון", "בפנים.")
+    ],
     walk: "דקה מהקצה המזרחי של נאשמרקט.",
     metro: "u-karlsplatz",
     priceMin: 10,
@@ -540,7 +667,12 @@ export const extraPois = [
     lat: 48.1999123,
     lng: 16.3525549,
     query: "Joseph Brot, Kirchengasse 3, 1070 Vienna",
-    photos: [],
+    photos: [
+      photo("c-1f786fabb0.jpg", "ארוחת בוקר בג׳וזף ברוט", "בפנים."),
+      photo("c-cf87871c69.jpg", "בית בקירכנגאסה", "הרחוב של המאפייה. הסביבה."),
+      photo("c-2537f9c0ad.jpg", "קירכנגאסה 28", "בית ברחוב. הסביבה."),
+      photo("c-8babab3e6f.jpg", "קירכנגאסה 36", "בית ברחוב. הסביבה.")
+    ],
     walk: "דקה ממריהילפר, על קירכנגאסה.",
     metro: "u-neubaugasse",
     priceMin: 8,
@@ -564,7 +696,12 @@ export const extraPois = [
     lng: 16.362127,
     query: "NENI Naschmarkt, Vienna",
     site: "https://www.neni.at/",
-    photos: [],
+    photos: [
+      photo("c-7e0d6a21d5.jpg", "המשוקה של נני", "מנה של נני בווינה."),
+      photo("c-d35162823b.jpg", "המשוקה בפיתה של נני", "מנה של נני בווינה."),
+      photo("c-956aca6fda.jpg", "שער הכניסה לנאשמרקט", "נאשמרקט. הסביבה."),
+      photo("c-0990812890.jpg", "נאשמרקט", "נאשמרקט, השוק שבו יושבת נני. הסביבה.")
+    ],
     walk: "בתוך נאשמרקט. עשר דקות הליכה מהאדמירל.",
     metro: "u-karlsplatz",
     priceMin: 16,
@@ -589,7 +726,12 @@ export const extraPois = [
     lng: 16.3548531,
     query: "Tian Bistro, Schrankgasse 4, 1070 Vienna",
     site: "https://www.tian-bistro.com/",
-    photos: [],
+    photos: [
+      photo("c-6c8363a26f.jpg", "שפיטלברגגאסה 3, פינת שרנקגאסה", "הבית בפינת שרנקגאסה. הסביבה, לא המסעדה עצמה."),
+      photo("c-1ed4e31e19.jpg", "בורגגאסה 23, פינת שרנקגאסה", "הבית בפינה. הסביבה."),
+      photo("c-63a72e3b32.jpg", "אמרלינגהאוס בשטיפטגאסה", "אמרלינגהאוס, ליד שפיטלברג. הסביבה."),
+      photo("c-dcac6f0a4f.jpg", "שפיטלברג", "שפיטלברג, הרובע של המסעדה. הסביבה.")
+    ],
     walk: "חמש דקות מהאדמירל, על שפיטלברג.",
     metro: "u-volkstheater",
     priceMin: 20,
@@ -614,7 +756,13 @@ export const extraPois = [
     lng: 16.35505,
     query: "Dachboden bar, 25hours Hotel MuseumsQuartier, Vienna",
     site: "https://25hours-hotels.com/vienna/at-museumsquartier/",
-    photos: [],
+    photos: [
+      photo("c-086942e694.jpg", "השלט We are all mad here במלון 25hours", "הבר נמצא על גג מלון 25hours. השלט של המלון."),
+      photo("c-d283728d95.jpg", "השלט של 25hours", "המלון שבו נמצא בר הגג."),
+      photo("c-16ff3ff961.jpg", "מתקן האופניים לפני מלון 25hours", "לפני המלון שבו נמצא הבר."),
+      photo("c-99b659a14d.jpg", "פארק וגהובר", "הפארק מול המלון. הסביבה."),
+      photo("c-b52620bd9d.jpg", "ארוחת הבוקר במלון 25hours", "בתוך המלון שבו נמצא בר הגג, לא הבר עצמו.")
+    ],
     walk: "על גג מלון 25 שעות. הסיכה מוזזת מעט מהמלון.",
     metro: "u-volkstheater",
     priceMin: 8,
@@ -639,7 +787,13 @@ export const extraPois = [
     lng: 16.3712391,
     query: "Loos American Bar, Kärntner Durchgang 10, 1010 Vienna",
     site: "https://www.loosbar.at/",
-    photos: [],
+    photos: [
+      photo("c-03b8ccf624.jpg", "הבר האמריקאי של אדולף לוס", "הבר."),
+      photo("c-1ad2217299.jpg", "בר לוס בקרנטנר דורכגנג 10", "הכניסה."),
+      photo("c-842ba5dcf8.jpg", "מבט דרך החלון אל בר לוס", "מבט מבחוץ פנימה."),
+      photo("c-203fa72b94.jpg", "פנים הבר האמריקאי", "בפנים."),
+      photo("c-af1e1ae21c.jpg", "הבר האמריקאי", "הבר.")
+    ],
     walk: "מעבר קטן מקרנטנר. מהאדמירל מטרו.",
     metro: "u-stephansplatz",
     priceMin: 16,
@@ -663,7 +817,12 @@ export const extraPois = [
     lat: 48.2075909,
     lng: 16.3733019,
     query: "Kleinod, Singerstraße 7, 1010 Vienna",
-    photos: [],
+    photos: [
+      photo("c-39900a8734.jpg", "זינגרשטראסה ליד 21-25", "הרחוב של המסעדה. הסביבה, לא המסעדה עצמה."),
+      photo("c-3e9d883397.jpg", "זינגרשטראסה ליד 13", "הרחוב. הסביבה."),
+      photo("c-d73dea7462.jpg", "זינגרשטראסה", "הרחוב. הסביבה."),
+      photo("c-acf0d02943.jpg", "זינגרשטראסה 18", "בית ברחוב. הסביבה.")
+    ],
     walk: "ליד שטפנספלאץ, על זינגршטראסה.",
     metro: "u-stephansplatz",
     priceMin: 8,
@@ -687,7 +846,12 @@ export const extraPois = [
     lat: 48.2033437,
     lng: 16.3734605,
     query: "Flanagans Irish Pub, Schwarzenbergstraße 1-3, 1010 Vienna",
-    photos: [],
+    photos: [
+      photo("c-1a435a5cd3.jpg", "ההשתקפות של פלנגנס בחלון", "הפאב, בהשתקפות בחלון."),
+      photo("c-aad2019b8a.jpg", "ההשתקפות של פלנגנס", "הפאב, בהשתקפות."),
+      photo("c-9c98809b06.jpg", "פאלה אוספיץ, שוורצנברגשטראסה 1-3", "הבניין שבו יושב הפאב, בצילום שחור-לבן."),
+      photo("c-1768bdc27d.jpg", "שוורצנברגשטראסה ליד מספר 9", "הרחוב של הפאב. הסביבה.")
+    ],
     walk: "על שוורצנברגשטראסה, ליד הרינג. מהאדמירל מטרו עד קרלספלאץ.",
     metro: "u-karlsplatz",
     priceMin: 8,
@@ -711,7 +875,13 @@ export const extraPois = [
     lat: 48.1926008,
     lng: 16.3377163,
     query: "Travel Shack, Mariahilfer Gürtel 21, 1150 Vienna",
-    photos: [],
+    photos: [
+      photo("c-348e36c05e.jpg", "יוזף רייכל-האוס, מריהילפר גירטל 1", "בניין על הגירטל, ליד המקום. הסביבה, לא המקום עצמו."),
+      photo("c-08dc0353e7.jpg", "יוזף רייכל-האוס, מריהילפר גירטל 1", "הגירטל ליד המקום. הסביבה."),
+      photo("c-87e947e322.jpg", "מריהילפר שטראסה 127A ליד הגירטל", "ליד המקום. הסביבה."),
+      photo("c-9be4d5506e.jpg", "מריהילפר גירטל ביום גשום", "הגירטל. הסביבה."),
+      photo("c-ee739913d4.jpg", "מעבר האופניים בין מריהילפר לגירטל", "הצומת ליד המקום. הסביבה.")
+    ],
     walk: "על הגירטל ליד וסטבאנהוף, לא על מריהילפר עצמה.",
     metro: "u-westbahnhof",
     priceMin: 6,
@@ -735,7 +905,14 @@ export const extraPois = [
     lat: 48.2040858,
     lng: 16.368483,
     query: "Bitzinger Würstelstand, Albertinaplatz, Vienna",
-    photos: [],
+    photos: [
+      photo("c-d9f36e9203.jpg", "דוכן הנקניקיות של ביצינגר", "הדוכן."),
+      photo("c-415d9ed3ef.jpg", "ביצינגר ליד האלברטינה", "הדוכן."),
+      photo("c-02454b84e3.jpg", "דוכן ביצינגר", "הדוכן."),
+      photo("c-e623cac881.jpg", "ביצינגר באלברטינה-פלאץ", "הדוכן."),
+      photo("c-4c6b287bad.jpg", "דוכן ביצינגר", "הדוכן."),
+      photo("c-9f247a4e73.jpg", "ביצינגר ב-2015", "הדוכן.")
+    ],
     walk: "דוכן על אלברטינהפלאץ. מהאדמירל מטרו עד קרלספלאץ.",
     metro: "u-karlsplatz",
     priceMin: 5,
@@ -759,7 +936,13 @@ export const extraPois = [
     lat: 48.2110967,
     lng: 16.3359792,
     query: "Brunnenmarkt, Vienna",
-    photos: [],
+    photos: [
+      photo("c-8c62e7d9e4.jpg", "ברוננמרקט", "השוק."),
+      photo("c-16540484c2.jpg", "ברוננמרקט", "השוק."),
+      photo("c-5f4cae3a9c.jpg", "ברוננמרקט", "השוק."),
+      photo("c-22be841269.jpg", "ברוננמרקט", "השוק."),
+      photo("c-de982f4398.jpg", "ברוננמרקט", "השוק.")
+    ],
     walk: "לא ליד המלון. קו כתום עד אוטקרינג, ואז הליכה.",
     metro: null,
     metroNote: "הקו הכתום עד אוטקרינג. התחנה לא על המפה. מאיפנפלאץ אפשר להמשיך ברגל לשוק.",
@@ -784,7 +967,12 @@ export const extraPois = [
     lng: 16.3747538,
     query: "Miznon, Schulerstraße 4, 1010 Vienna",
     site: "https://miznonrestaurant.com/en/vienna/reserve-a-table/",
-    photos: [],
+    photos: [
+      photo("c-dc7ce7fd2e.jpg", "הבית בשולרשטראסה 5", "מול המסעדה. הסביבה, לא המסעדה עצמה."),
+      photo("c-7b416c67c4.jpg", "הבית בשולרשטראסה 6", "ליד המסעדה. הסביבה."),
+      photo("c-d01dd2cbda.jpg", "שולרשטראסה ליד מספר 11", "הרחוב. הסביבה."),
+      photo("c-7c3eec0f2d.jpg", "הבית בשולרשטראסה 7", "הרחוב. הסביבה.")
+    ],
     walk: "שולרשטראסה, דקה מהקתדרלה.",
     metro: "u-stephansplatz",
     priceMin: 12,
@@ -807,7 +995,14 @@ export const extraPois = [
     lat: 48.2041479,
     lng: 16.3705144,
     query: "Kärntner Straße, Vienna",
-    photos: [],
+    photos: [
+      photo("c-dca8dd725b.jpg", "קרנטנר שטראסה", "הרחוב."),
+      photo("c-2dcee561bb.jpg", "קרנטנר שטראסה ב-2022", "הרחוב."),
+      photo("c-42af9396fa.jpg", "קרנטנר שטראסה", "הרחוב."),
+      photo("c-9aff275f68.jpg", "קרנטנר שטראסה", "הרחוב."),
+      photo("c-d4acfb941c.jpg", "קרנטנר שטראסה בלילה", "הרחוב בלילה."),
+      photo("c-3decd18a05.jpg", "קרנטנר שטראסה בבוקר", "הרחוב מוקדם בבוקר.")
+    ],
     walk: "הרחוב מהאופרה לשטפנספלאץ. מהאדמירל מטרו עד קרלספלאץ.",
     metro: "u-karlsplatz",
     vibe: "רחוב הולכי רגל במרכז. אין דמי כניסה. המחיר לפי החנות, לרוב יקר ממריהילפר.",
@@ -828,7 +1023,12 @@ export const extraPois = [
     lat: 48.2083656,
     lng: 16.3702037,
     query: "Graben, Vienna",
-    photos: [],
+    photos: [
+      photo("c-9d70e359d5.jpg", "קולמרקט ב-2022", "קולמרקט."),
+      photo("c-c475607122.jpg", "קולמרקט בלילה", "קולמרקט בלילה."),
+      photo("c-27866d5002.jpg", "להטוטן בגראבן", "גראבן."),
+      photo("c-6b8cd3b651.jpg", "גראבן", "גראבן.")
+    ],
     walk: "גראבן נמשך לקולמרקט ולהופבורג. מהאדמירל מטרו.",
     metro: "u-stephansplatz",
     vibe: "רחוב יקר יותר מקרנטנר. אין דמי כניסה. חלונות, לא בהכרח קנייה.",
@@ -849,7 +1049,13 @@ export const extraPois = [
     lat: 48.1985382,
     lng: 16.3943923,
     query: "Landstraßer Hauptstraße, 1030 Vienna",
-    photos: [],
+    photos: [
+      photo("c-21f406ef2c.jpg", "לנדשטראסר האופטשטראסה 110", "בית ברחוב."),
+      photo("c-bc7132bf91.jpg", "לנדשטראסר האופטשטראסה 114", "בית ברחוב."),
+      photo("c-5196368a95.jpg", "לנדשטראסר האופטשטראסה 23", "בית ברחוב."),
+      photo("c-9acf96067a.jpg", "לנדשטראסר האופטשטראסה ליד וילדגנסהוף", "הרחוב."),
+      photo("c-69d7c99008.jpg", "מסעדת אקקיקו בלנדשטראסר האופטשטראסה", "מסעדה ברחוב.")
+    ],
     walk: "המשך הרחוב דרומה מווין מיטה. לא הליכה מהמלון.",
     metro: "u-landstrasse",
     vibe: "רחוב קניות מקומי, זול יותר מהמרכז. המחיר על המוצר. אין דמי כניסה.",
@@ -870,7 +1076,14 @@ export const extraPois = [
     lat: 48.2028093,
     lng: 16.3554319,
     query: "Spittelberg, Vienna",
-    photos: [],
+    photos: [
+      photo("c-dcac6f0a4f.jpg", "שפיטלברג", "הרובע."),
+      photo("c-b129531534.jpg", "שפיטלברג", "הרובע."),
+      photo("c-83258eef8c.jpg", "שפיטלברגגאסה", "הרחוב."),
+      photo("c-013bf339b2.jpg", "שפיטלברג", "הרובע."),
+      photo("c-c1e384fc63.jpg", "גוטנברגגאסה בשפיטלברג", "הרחוב בשפיטלברג."),
+      photo("c-00c38f58c8.jpg", "שוק חג המולד בשפיטלברג", "שוק חג המולד, בדצמבר.")
+    ],
     walk: "שלוש דקות הליכה מהאדמירל.",
     metro: "u-volkstheater",
     vibe: "סמטאות עם סדנאות וחנויות קטנות. אין דמי כניסה. לא רחוב הנחות.",
@@ -893,7 +1106,13 @@ export const extraPois = [
     lng: 16.8467859,
     query: "Designer Outlet Parndorf",
     site: "https://www.mcarthurglen.com/en/outlets/at/designer-outlet-parndorf/",
-    photos: [],
+    photos: [
+      photo("c-4e9af0a5b4.jpg", "דיזיינר אאוטלט פרנדורף", "האאוטלט."),
+      photo("c-a8b1fac342.jpg", "דיזיינר אאוטלט פרנדורף", "האאוטלט."),
+      photo("c-1c7a650dae.jpg", "דיזיינר אאוטלט פרנדורף", "האאוטלט."),
+      photo("c-67ea34579b.jpg", "מרכז האאוטלט בפרנדורף", "האאוטלט."),
+      photo("c-1a52f7b06b.jpg", "מרכז האאוטלט בפרנדורף", "האאוטלט.")
+    ],
     far: true,
     walk: "לא בעיר. חצי יום, רכבת אזורית מהאופטבאנהוף או שאטל של האאוטלט.",
     metro: null,
@@ -917,7 +1136,14 @@ export const extraPois = [
     lng: 16.3115684,
     query: "Schloss Schönbrunn, Vienna",
     site: "https://www.schoenbrunn.at/",
-    photos: [],
+    photos: [
+      photo("c-6fcf9c3449.jpg", "ארמון שנברון בחורף", "הארמון."),
+      photo("c-6a8f4acece.jpg", "ארמון שנברון בערב", "הארמון."),
+      photo("c-500bae2419.jpg", "ארמון שנברון", "הארמון."),
+      photo("c-7e028a94d9.jpg", "ארמון שנברון", "הארמון."),
+      photo("c-ab989b7bb8.jpg", "ארמון שנברון בחורף 2023", "הארמון בחורף."),
+      photo("c-9e04f5c8e5.jpg", "ארמון שנברון והגנים בחורף", "הארמון והגנים.")
+    ],
     walk: "קו ירוק עד שנברון, ואז הליכה קצרה לשער. מהאדמירל בערך ארבעים דקות.",
     metro: "u-schonbrunn",
     priceMin: 24,
@@ -941,7 +1167,14 @@ export const extraPois = [
     lat: 48.2108257,
     lng: 16.3565728,
     query: "Wiener Eistraum, Rathausplatz, Vienna",
-    photos: [],
+    photos: [
+      photo("c-14fb43d181.jpg", "אייסטראום בלילה מול בית העירייה", "משטח ההחלקה בלילה."),
+      photo("c-ef1fa356ee.jpg", "אייסטראום בראטהאוספלאץ", "משטח ההחלקה."),
+      photo("c-21b05555cd.jpg", "אייסטראום בראטהאוספלאץ", "משטח ההחלקה."),
+      photo("c-6f60ea339d.jpg", "משטח ההחלקה מול בית העירייה", "משטח ההחלקה."),
+      photo("c-b47bc88272.jpg", "וינר אייסטראום", "משטח ההחלקה."),
+      photo("c-09df72bf53.jpg", "אייסטראום מול בית העירייה", "משטח ההחלקה.")
+    ],
     walk: "על הכיכר מול העירייה. קו סגול עד רטהאוס, תחנה אחת מפולקסטאטר.",
     metro: "u-rathaus",
     priceMin: 10,
@@ -967,7 +1200,13 @@ export const extraPois = [
     lng: 16.3682605,
     query: "Albertina, Albertinaplatz 1, Vienna",
     site: "https://www.albertina.at/",
-    photos: [],
+    photos: [
+      photo("c-883036321c.jpg", "האלברטינה", "המוזיאון."),
+      photo("c-34370cb53d.jpg", "האלברטינה בערב", "המוזיאון בערב."),
+      photo("c-4b37473d60.jpg", "הכניסה לאלברטינה בלילה", "הכניסה בלילה."),
+      photo("c-84fbc92be9.jpg", "האלברטינה", "המוזיאון."),
+      photo("c-5d1916e5f5.jpg", "חזית האלברטינה", "החזית.")
+    ],
     walk: "על אלברטינהפלאץ. מקרלספלאץ זו הליכה קצרה.",
     metro: "u-karlsplatz",
     priceMin: 18,
@@ -991,7 +1230,13 @@ export const extraPois = [
     lng: 16.3617819,
     query: "Kunsthistorisches Museum, Vienna",
     site: "https://www.khm.at/",
-    photos: [],
+    photos: [
+      photo("c-f4d859ea16.jpg", "חזית המוזיאון לתולדות האמנות", "החזית."),
+      photo("c-db38706049.jpg", "המוזיאון לתולדות האמנות מבחוץ", "החזית."),
+      photo("c-8408d4b7a3.jpg", "המוזיאון לתולדות האמנות", "המוזיאון."),
+      photo("c-ceb9af7604.jpg", "המוזיאון לתולדות האמנות", "המוזיאון."),
+      photo("c-7dadead71b.jpg", "הקפה של המוזיאון לתולדות האמנות", "הקפה שבתוך המוזיאון.")
+    ],
     walk: "עשר דקות הליכה מהאדמירל, מול מוזיאון קוורטייר.",
     metro: "u-mq",
     priceMin: 20,
@@ -1015,7 +1260,14 @@ export const extraPois = [
     lng: 16.3959085,
     query: "Wiener Riesenrad, Vienna",
     site: "https://www.wienerriesenrad.com/",
-    photos: [],
+    photos: [
+      photo("c-240b49516e.jpg", "הריזנראד בפראטר", "הגלגל הענק."),
+      photo("c-571a772b4d.jpg", "פראטר והריזנראד", "הפראטר."),
+      photo("c-9a68c769e7.jpg", "הריזנראד", "הגלגל הענק."),
+      photo("c-c4495a01ac.jpg", "הריזנראד", "הגלגל הענק."),
+      photo("c-3d68c9cf16.jpg", "הריזנראד בפראטר", "הגלגל הענק."),
+      photo("c-f0e1f680b6.jpg", "הריזנראד של וינה", "הגלגל הענק.")
+    ],
     walk: "לא הליכה מהמלון. קו אדום עד פרטרשטרן.",
     metro: null,
     metroNote: "קו אדום עד פרטרשטרן. התחנה לא על המפה. מפה הליכה קצרה לגלגל.",
@@ -1042,7 +1294,13 @@ export const extraPois = [
     query: "U4 Station Schönbrunn, Vienna",
     site: "https://www.wienerlinien.at/",
     lines: ["U4"],
-    photos: [],
+    photos: [
+      photo("c-309f785ebb.jpg", "תחנת שנברון", "התחנה."),
+      photo("c-c6dbfee57d.jpg", "הרציפים בתחנת שנברון", "הרציפים."),
+      photo("c-1b64cf9767.jpg", "תחנת שנברון", "התחנה."),
+      photo("c-477f92c4d2.jpg", "ביתן התחנה של שנברון", "ביתן התחנה."),
+      photo("c-5c0ca46ac0.jpg", "הכניסה לתחנת שנברון", "הכניסה.")
+    ],
     walk: "קו ירוק. מהאדמירל יורדים בפולקסטאטר לכיוון היצינג.",
     hours: "הרכבת נוסעת גם בראשון, גם ב-1 בינואר וגם ב-6 בינואר. בלילה יש הפסקה של כמה שעות. שעה ומחיר באתר של וינר ליניאן.",
     why: "התחנה של הארמון. יוצאים והולכים לשער, הסיכה של הארמון נפרדת.",
@@ -1063,7 +1321,13 @@ export const extraPois = [
     query: "U2 Station Rathaus, Vienna",
     site: "https://www.wienerlinien.at/",
     lines: ["U2"],
-    photos: [],
+    photos: [
+      photo("c-dc87a680d7.jpg", "תחנת ראטהאוס", "התחנה."),
+      photo("c-ea68ef3b0b.jpg", "תחנת ראטהאוס, קו U2", "התחנה."),
+      photo("c-859134dc96.jpg", "תחנת ראטהאוס", "התחנה."),
+      photo("c-7c95141c6a.jpg", "תחנת ראטהאוס", "התחנה."),
+      photo("c-aa04d6a604.jpg", "הרציף בתחנת ראטהאוס", "הרציף.")
+    ],
     walk: "קו סגול, תחנה אחת מפולקסטאטר לכיוון שוטנטור.",
     hours: "הרכבת נוסעת גם בראשון, גם ב-1 בינואר וגם ב-6 בינואר. בלילה יש הפסקה של כמה שעות. שעה ומחיר באתר של וינר ליניאן.",
     why: "התחנה של העירייה ושל זירת הקרח. הכיכר עצמה סיכה נפרדת.",
@@ -1084,7 +1348,13 @@ export const extraPois = [
     query: "U2 Station Schottentor, Vienna",
     site: "https://www.wienerlinien.at/",
     lines: ["U2"],
-    photos: [],
+    photos: [
+      photo("c-978d44060d.jpg", "תחנת שוטנטור", "התחנה."),
+      photo("c-a65a31326f.jpg", "תחנת שוטנטור", "התחנה."),
+      photo("c-ab267aba26.jpg", "תחנת שוטנטור", "התחנה."),
+      photo("c-2e51a4fb3d.jpg", "העלייה לתחנת שוטנטור ליד האוניברסיטה", "היציאה לאוניברסיטה."),
+      photo("c-bf4d05ef12.jpg", "תחנת שוטנטור", "התחנה.")
+    ],
     walk: "קו סגול, שתי תחנות מפולקסטאטר.",
     hours: "הרכבת נוסעת גם בראשון, גם ב-1 בינואר וגם ב-6 בינואר. בלילה יש הפסקה של כמה שעות. שעה ומחיר באתר של וינר ליניאן.",
     why: "היציאה לאוניברסיטה ולרינג הצפוני. נוח לויה טולדו ולקפה צנטרל יותר מאשר פולקסטאטר.",
